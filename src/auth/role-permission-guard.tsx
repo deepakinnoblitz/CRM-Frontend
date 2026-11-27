@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useLocation, Navigate } from 'react-router-dom';
 
 import { useAuth } from './auth-context';
-import { hrNavData, employeeNavData, crmAndSalesNavData } from '../layouts/nav-config-dashboard';
+import { hrNavData, employeeNavData, crmAndSalesNavData, telecallingNavData } from '../layouts/nav-config-dashboard';
 
 type RolePermissionGuardProps = {
     children: ReactNode;
@@ -49,18 +49,23 @@ export function RolePermissionGuard({ children, actionKey }: RolePermissionGuard
             const isCRMPath = matchNavPath(crmAndSalesNavData, pathname);
             // Check if current path belongs to Employee Nav Config
             const isEmployeePath = matchNavPath(employeeNavData, pathname);
+            // Check if current path belongs to Telecalling Nav Config
+            const isTelecallingPath = matchNavPath(telecallingNavData, pathname);
 
             const hasHRRole = roles.includes('HR');
             const hasCRMRole = roles.includes('CRM And Sales');
             const hasEmployeeRole = roles.includes('Employee');
+            const hasTelecallingRole = roles.some((role) => role.toLowerCase() === 'telecalling');
 
-            if (isEmployeePath && (hasEmployeeRole || hasHRRole || hasCRMRole)) {
+            if (isTelecallingPath && hasTelecallingRole) {
+                // Allowed - telecalling path accessed by Telecalling role
+            } else if (isEmployeePath && (hasEmployeeRole || hasHRRole || hasCRMRole || hasTelecallingRole)) {
                 // Allowed - employee path accessed by user with valid module role
             } else if (isHRPath && !hasHRRole) {
                 return <Navigate to="/access-denied" replace />;
             } else if (isCRMPath && !hasCRMRole) {
                 return <Navigate to="/access-denied" replace />;
-            } else if (isEmployeePath && !hasEmployeeRole && !hasHRRole && !hasCRMRole) {
+            } else if (isEmployeePath && !hasEmployeeRole && !hasHRRole && !hasCRMRole && !hasTelecallingRole) {
                 return <Navigate to="/access-denied" replace />;
             }
         }

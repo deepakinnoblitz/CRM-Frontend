@@ -19,7 +19,10 @@ export interface Lead {
     phone_number?: string;
     email?: string;
     service?: string;
-    leads_type: 'Incoming' | 'Outgoing';
+    requirement_notes?: string;
+    quality?: 'Hot' | 'Average' | 'Cold' | string;
+    enquiry_date_time?: string;
+    response_date_time?: string;
     leads_from: string;
     remarks?: string;
     country?: string;
@@ -85,7 +88,10 @@ export async function fetchLeads(params: {
             "phone_number",
             "email",
             "service",
-            "leads_type",
+            "requirement_notes",
+            "quality",
+            "enquiry_date_time",
+            "response_date_time",
             "leads_from",
             "status",
             "workflow_state",

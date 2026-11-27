@@ -17,7 +17,6 @@ export async function generateLeadPdf({ reportData, selected = [], summary }: Ge
     'Phone',
     'Email',
     'Service',
-    'Leads Type',
     'Leads From',
     'Owner'
   ];
@@ -28,7 +27,6 @@ export async function generateLeadPdf({ reportData, selected = [], summary }: Ge
     row.phone_number || '-',
     row.email || '-',
     row.service || '-',
-    row.leads_type || '-',
     row.leads_from || '-',
     row.owner_full_name || row.owner_name || '-'
   ]);

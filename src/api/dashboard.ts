@@ -655,6 +655,99 @@ export async function fetchMonthlyEmployee(): Promise<any> {
     }
 }
 
+export interface TelecallingDashboardStats {
+    all_leads: number;
+    average_followup: number;
+    cold_needed_later: number;
+    hot_leads: number;
+    proposal_followups: number;
+    leads_by_status: Array<{ status: string; count: number }>;
+    charts: {
+        categories: string[];
+        all_leads: number[];
+        hot_leads: number[];
+        average_followup: number[];
+        cold_needed_later: number[];
+        proposal_followups: number[];
+    };
+}
+
+export interface TelecallingCalendarEvent {
+    id: string;
+    name: string;
+    doctype: 'Calls' | 'Meeting';
+    title: string;
+    start: string;
+    end: string;
+    color: string;
+    status?: string;
+    lead_name?: string;
+}
+
+export async function fetchTelecallingDashboardStats(start_date?: string, end_date?: string): Promise<TelecallingDashboardStats> {
+    const defaultCharts = {
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        all_leads: [0, 0, 0, 0, 0, 0, 0],
+        hot_leads: [0, 0, 0, 0, 0, 0, 0],
+        average_followup: [0, 0, 0, 0, 0, 0, 0],
+        cold_needed_later: [0, 0, 0, 0, 0, 0, 0],
+        proposal_followups: [0, 0, 0, 0, 0, 0, 0],
+    };
+    try {
+        let url = '/api/method/company.company.frontend_api.get_telecalling_dashboard_stats';
+        const params = new URLSearchParams();
+        if (start_date) params.append('start_date', start_date);
+        if (end_date) params.append('end_date', end_date);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(handleFrappeError(error, 'Failed to fetch telecalling dashboard stats'));
+        }
+        const data = await res.json();
+        const m = data.message || {};
+        return {
+            all_leads: m.all_leads || 0,
+            average_followup: m.average_followup || 0,
+            cold_needed_later: m.cold_needed_later || 0,
+            hot_leads: m.hot_leads || 0,
+            proposal_followups: m.proposal_followups || 0,
+            leads_by_status: m.leads_by_status || [],
+            charts: m.charts || defaultCharts,
+        };
+    } catch (error) {
+        console.error('Failed to fetch telecalling dashboard stats:', error);
+        return {
+            all_leads: 0,
+            average_followup: 0,
+            cold_needed_later: 0,
+            hot_leads: 0,
+            proposal_followups: 0,
+            leads_by_status: [],
+            charts: defaultCharts,
+        };
+    }
+}
+
+export async function fetchTelecallingCalendarEvents(start?: string, end?: string): Promise<TelecallingCalendarEvent[]> {
+    try {
+        let url = '/api/method/company.company.frontend_api.get_telecalling_calendar_events';
+        const params = new URLSearchParams();
+        if (start) params.append('start', start);
+        if (end) params.append('end', end);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return data.message || [];
+    } catch (error) {
+        console.error('Failed to fetch telecalling calendar events:', error);
+        return [];
+    }
+}
+
 export async function fetchPersonalityDashboardData(employeeId?: string): Promise<PersonalityDashboardData | null> {
     try {
         let url = '/api/method/company.company.frontend_api.get_personality_dashboard_data';

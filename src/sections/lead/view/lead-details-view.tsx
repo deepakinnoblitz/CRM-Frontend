@@ -980,34 +980,6 @@ export function LeadDetailsView() {
                                 </Typography>
                             </Stack>
                         )}
-                        {lead.leads_type && (
-                            <Stack
-                                direction="row"
-                                alignItems="center"
-                                spacing={1}
-                                sx={{
-                                    px: 2,
-                                    py: 0.75,
-                                    borderRadius: 50,
-                                    bgcolor: '#ffffff',
-                                    boxShadow: (themeVar) => `0 2px 8px ${alpha(themeVar.palette.grey[500], 0.08)}`,
-                                    border: (themeVar) => `1px solid ${alpha(themeVar.palette.grey[500], 0.06)}`,
-                                }}
-                            >
-                                <HiOutlineTag size={15} style={{ color: '#23a198' }} />
-                                <Typography
-                                    variant="caption"
-                                    sx={{
-                                        fontWeight: 700,
-                                        color: '#23a198',
-                                        fontSize: '12px',
-                                        whiteSpace: 'nowrap',
-                                    }}
-                                >
-                                    {lead.leads_type}
-                                </Typography>
-                            </Stack>
-                        )}
                     </Stack>
                 </Box>
 
@@ -1114,8 +1086,11 @@ export function LeadDetailsView() {
                                                     }
                                                     icon={<FaEnvelope size={13} />}
                                                 />
-                                                <DetailItem label="Service" value={lead.service} icon={<FaLightbulb size={13} />} color="info.main" />
-                                                <DetailItem label="Leads Type" value={lead.leads_type} icon={<FaTag size={13} />} />
+                                                <DetailItem label="Requirement" value={lead.service} icon={<FaLightbulb size={13} />} color="info.main" />
+                                                <DetailItem label="Quality" value={lead.quality} icon={<FaTag size={13} />} />
+                                                <DetailItem label="Enquiry Date & Time" value={lead.enquiry_date_time} icon={<FaListCheck size={13} />} />
+                                                <DetailItem label="Response Date & Time" value={lead.response_date_time} icon={<FaListCheck size={13} />} />
+                                                <DetailItem label="Requirement Notes" value={lead.requirement_notes} icon={<FaLightbulb size={13} />} />
                                                 <DetailItem label="Leads From" value={lead.leads_from} icon={<FaGlobe size={13} />} />
                                                 <DetailItem label="GSTIN" value={lead.gstin} icon={<FaListCheck size={13} />} />
                                             </Box>

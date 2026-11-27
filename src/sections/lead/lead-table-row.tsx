@@ -100,9 +100,9 @@ export type LeadProps = {
   isVerified: boolean;
   country?: string;
   modified?: string;
-  leads_type?: string;
   leads_from?: string;
   service?: string;
+  quality?: string;
 };
 
 type LeadTableRowProps = {
@@ -201,6 +201,24 @@ export function LeadTableRow({
 
       <TableCell>{row.service || '-'}</TableCell>
 
+      <TableCell>
+        {row.quality ? (
+          <Label
+            color={
+              row.quality === 'Hot'
+                ? 'error'
+                : row.quality === 'Average'
+                  ? 'warning'
+                  : 'info'
+            }
+          >
+            {row.quality}
+          </Label>
+        ) : (
+          '-'
+        )}
+      </TableCell>
+
       <TableCell sx={{ width: 180, minWidth: 160 }}>{row.phone}</TableCell>
 
       <TableCell>
@@ -221,8 +239,6 @@ export function LeadTableRow({
           {row.company}
         </Typography>
       </TableCell>
-
-      <TableCell>{row.leads_type || '-'}</TableCell>
 
       <TableCell>{row.leads_from || '-'}</TableCell>
 

@@ -58,7 +58,6 @@ export function LeadReportView() {
     // Filters
     const [fromDate, setFromDate] = useState<dayjs.Dayjs | null>(null);
     const [toDate, setToDate] = useState<dayjs.Dayjs | null>(null);
-    const [leadsType, setLeadsType] = useState('all');
     const [leadsFrom, setLeadsFrom] = useState('all');
     const [service, setService] = useState('all');
     const [owner, setOwner] = useState('all');
@@ -125,7 +124,6 @@ export function LeadReportView() {
                 // Replicate report filters
                 if (fromDate) filters.push(['Lead', 'creation', '>=', fromDate.format('YYYY-MM-DD')]);
                 if (toDate) filters.push(['Lead', 'creation', '<=', toDate.format('YYYY-MM-DD')]);
-                if (leadsType !== 'all') filters.push(['Lead', 'leads_type', '=', leadsType]);
                 if (leadsFrom !== 'all') filters.push(['Lead', 'leads_from', '=', leadsFrom]);
                 if (owner !== 'all') {
                     if (owner === 'empty') filters.push(['Lead', 'owner', '=', '']);
@@ -287,7 +285,6 @@ export function LeadReportView() {
             const filters: any = {};
             if (fromDate) filters.from_date = fromDate.format('YYYY-MM-DD');
             if (toDate) filters.to_date = toDate.format('YYYY-MM-DD');
-            if (leadsType !== 'all') filters.leads_type = leadsType;
             if (leadsFrom !== 'all') filters.leads_from = leadsFrom;
             if (service !== 'all') filters.service = service;
             if (owner !== 'all') filters.owner = owner;
@@ -300,7 +297,7 @@ export function LeadReportView() {
         } finally {
             setLoading(false);
         }
-    }, [fromDate, toDate, leadsType, leadsFrom, service, owner]);
+    }, [fromDate, toDate, leadsFrom, service, owner]);
 
     useEffect(() => {
         fetchReport();
@@ -309,7 +306,6 @@ export function LeadReportView() {
     const handleReset = () => {
         setFromDate(null);
         setToDate(null);
-        setLeadsType('all');
         setLeadsFrom('all');
         setService('all');
         setSortBy('modified_desc');
@@ -341,8 +337,6 @@ export function LeadReportView() {
     });
 
     const totalLeads = reportData.length;
-    const incomingLeads = reportData.filter((l: any) => l.leads_type === 'Incoming').length;
-    const outgoingLeads = reportData.filter((l: any) => l.leads_type === 'Outgoing').length;
 
     return (
         <DashboardContent maxWidth={false} sx={{mt: 2}}>
@@ -408,17 +402,6 @@ export function LeadReportView() {
                             }}
                         />
                     </LocalizationProvider>
-                    <FormControl size="small" sx={{ minWidth: 160 }}>
-                        <Select
-                            value={leadsType}
-                            onChange={(e) => setLeadsType(e.target.value)}
-                            displayEmpty
-                        >
-                            <MenuItem value="all">All Leads Type</MenuItem>
-                            <MenuItem value="Incoming">Incoming</MenuItem>
-                            <MenuItem value="Outgoing">Outgoing</MenuItem>
-                        </Select>
-                    </FormControl>
                     <Autocomplete
                         size="small"
                         sx={{ minWidth: 200 }}
@@ -548,9 +531,7 @@ export function LeadReportView() {
                                     reportData: filteredData,
                                     selected,
                                     summary: [
-                                        { label: 'Total Leads', value: totalLeads },
-                                        { label: 'Incoming Leads', value: incomingLeads },
-                                        { label: 'Outgoing Leads', value: outgoingLeads }
+                                        { label: 'Total Leads', value: totalLeads }
                                     ]
                                 }))}
                                 disabled={exportingPdf || reportData.length === 0}
@@ -580,8 +561,6 @@ export function LeadReportView() {
                     }}
                 >
                     <SummaryCard item={{ label: 'Total Leads', value: totalLeads, indicator: 'blue' }} />
-                    <SummaryCard item={{ label: 'Incoming Leads', value: incomingLeads, indicator: 'green' }} />
-                    <SummaryCard item={{ label: 'Outgoing Leads', value: outgoingLeads, indicator: 'orange' }} />
                 </Box>
 
                 <Card>
@@ -605,7 +584,6 @@ export function LeadReportView() {
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Company</TableCell>
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Phone</TableCell>
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Service</TableCell>
-                                        <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Leads Type</TableCell>
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Leads From</TableCell>
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Owner</TableCell>
                                         <TableCell align="right" sx={{ fontWeight: 700, color: 'text.secondary', position: 'sticky', right: 0, bgcolor: '#f4f6f8', zIndex: 11 }}>Actions</TableCell>
@@ -641,14 +619,6 @@ export function LeadReportView() {
                                                         <TableCell>{row.company_name || '-'}</TableCell>
                                                         <TableCell>{row.phone_number || '-'}</TableCell>
                                                         <TableCell sx={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.service || '-'}</TableCell>
-                                                        <TableCell>
-                                                            <Label
-                                                                variant="soft"
-                                                                color={row.leads_type === 'Incoming' ? 'success' : 'warning'}
-                                                            >
-                                                                {row.leads_type || '-'}
-                                                            </Label>
-                                                        </TableCell>
                                                         <TableCell>{row.leads_from || '-'}</TableCell>
                                                         <TableCell sx={{ maxWidth: 180 }}>
                                                             <Stack spacing={0.5}>

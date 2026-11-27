@@ -83,19 +83,7 @@ export default function LeadKanbanCard({
       }}
     >
       <Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
-          <Label
-            variant="soft"
-            color={lead.leads_type === 'Incoming' ? 'info' : 'warning'}
-            sx={{
-              fontSize: 10,
-              fontWeight: 700,
-              py: -5
-            }}
-          >
-            {lead.leads_type || 'Incoming'}
-          </Label>
-
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', mb: 1.5 }}>
           <IconButton
             size="small"
             onClick={(e) => {
@@ -144,7 +132,7 @@ export default function LeadKanbanCard({
             WebkitBoxOrient: 'vertical',
           }}
         >
-          Service : {lead.service || 'No Service'}
+          Requirement : {lead.service || 'No Requirement'}
         </Typography>
       </Box>
 

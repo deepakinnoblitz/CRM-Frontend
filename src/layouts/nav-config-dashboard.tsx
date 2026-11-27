@@ -428,6 +428,41 @@ export const commonNavData = [
   },
 ];
 
+// ----------------------  Telecalling Sales NavBar ---------------------------------------------------
+export const telecallingNavData: NavItem[] = [
+  {
+    title: 'Dashboard',
+    path: '/',
+    icon: <IoHomeOutline size={18} />,
+  },
+  {
+    title: 'Leads',
+    path: '/leads',
+    icon: <RiUserAddLine size={20} />,
+  },
+  {
+    title: 'Masters',
+    path: '/master',
+    icon: <IoMdFolderOpen size={22} />,
+    children: [
+      { title: 'Lead From', path: '/master/lead-from' },
+      { title: 'Requirement', path: '/master/service' },
+      { title: 'Call Status', path: '/master/call-status' },
+      { title: 'Meeting Status', path: '/master/meeting-status' },
+    ],
+  },
+  {
+    title: 'Reports',
+    path: '/reports',
+    icon: <TbReport size={22} />,
+    children: [
+      { title: 'Lead Report', path: '/reports/lead' },
+      { title: 'Calls Report', path: '/reports/calls' },
+      { title: 'Meeting Report', path: '/reports/meeting' }
+    ],
+  },
+];
+
 
 // Helper function to check if user has any valid role
 export function hasValidRole(roles: string[] = []): boolean {
@@ -435,7 +470,7 @@ export function hasValidRole(roles: string[] = []): boolean {
     return true;
   }
 
-  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales'];
+  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling'];
   const hasValid = roles.some((role) => {
     const matches = validRolePatterns.includes(role);
     return matches;
@@ -619,6 +654,11 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
 
     if (hasRole('CRM And Sales')) {
       addItems(crmAndSalesNavData);
+      hasCustomRole = true;
+    }
+
+    if (hasRole('Telecalling')) {
+      addItems(telecallingNavData);
       hasCustomRole = true;
     }
   }

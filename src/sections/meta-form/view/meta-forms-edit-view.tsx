@@ -271,9 +271,7 @@ export function MetaFormsEditView() {
             const copy = [...prev];
             const updatedRow = { ...copy[index], [key]: value };
             if (key === 'crm_field') {
-                if (value === 'leads_type') {
-                    updatedRow.default_value = 'Incoming';
-                } else if (value === 'leads_from') {
+                if (value === 'leads_from') {
                     updatedRow.default_value = '';
                 }
             }
@@ -295,13 +293,7 @@ export function MetaFormsEditView() {
         }
 
         // Validate field mapping list
-        const processedMappings = fieldMappings.map(m => {
-            const copy = { ...m };
-            if (copy.crm_field === 'leads_type' && !copy.default_value) {
-                copy.default_value = 'Incoming';
-            }
-            return copy;
-        });
+        const processedMappings = fieldMappings.map(m => ({ ...m }));
 
         const invalidMappings = processedMappings.some(m => 
             !m.crm_field || (!(m.meta_field || '').trim() && !(m.default_value || '').trim())
@@ -663,14 +655,7 @@ export function MetaFormsEditView() {
                                             />
                                         </TableCell>
                                         <TableCell sx={{ minWidth: 200 }}>
-                                            {row.crm_field === 'leads_type' ? (
-                                                <TextField
-                                                    size="small"
-                                                    fullWidth
-                                                    disabled
-                                                    value="Incoming"
-                                                />
-                                            ) : row.crm_field === 'leads_from' ? (
+                                            {row.crm_field === 'leads_from' ? (
                                                 <Autocomplete
                                                     size="small"
                                                     fullWidth
