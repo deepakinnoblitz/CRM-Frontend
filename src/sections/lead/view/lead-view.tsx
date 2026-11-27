@@ -778,6 +778,26 @@ export function LeadView() {
                 gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
               }}
             >
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DateTimePicker
+                  label="Enquiry Date & Time"
+                  value={enquiryDateTime ? dayjs(enquiryDateTime) : null}
+                  onChange={(newValue) => setEnquiryDateTime(newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '')}
+                  disabled={viewOnly}
+                  format="DD-MM-YYYY hh:mm A"
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+
+                <DateTimePicker
+                  label="Response Date & Time"
+                  value={responseDateTime ? dayjs(responseDateTime) : null}
+                  onChange={(newValue) => setResponseDateTime(newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '')}
+                  disabled={viewOnly}
+                  format="DD-MM-YYYY hh:mm A"
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+              </LocalizationProvider>
+
               <TextField
                 fullWidth
                 label="Lead Name"
@@ -998,7 +1018,6 @@ export function LeadView() {
                 )}
               />
 
-
               <Autocomplete
                 fullWidth
                 disabled={viewOnly}
@@ -1087,26 +1106,6 @@ export function LeadView() {
                   <MenuItem value="Cold">Cold</MenuItem>
                 </Select>
               </FormControl>
-
-              <LocalizationProvider dateAdapter={AdapterDayjs}>
-                <DateTimePicker
-                  label="Enquiry Date & Time"
-                  value={enquiryDateTime ? dayjs(enquiryDateTime) : null}
-                  onChange={(newValue) => setEnquiryDateTime(newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '')}
-                  disabled={viewOnly}
-                  format="DD-MM-YYYY hh:mm A"
-                  slotProps={{ textField: { fullWidth: true } }}
-                />
-
-                <DateTimePicker
-                  label="Response Date & Time"
-                  value={responseDateTime ? dayjs(responseDateTime) : null}
-                  onChange={(newValue) => setResponseDateTime(newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '')}
-                  disabled={viewOnly}
-                  format="DD-MM-YYYY hh:mm A"
-                  slotProps={{ textField: { fullWidth: true } }}
-                />
-              </LocalizationProvider>
 
               <Autocomplete
                 fullWidth

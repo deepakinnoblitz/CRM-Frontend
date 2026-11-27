@@ -101,10 +101,15 @@ export function LeadDetailsView() {
     const canCreateFollowup = hasCustomEvents ? !!eventsPerms?.create : true;
     const canViewFollowups = hasCustomEvents ? !!eventsPerms?.view : true;
 
+    const userRoles: string[] = user?.roles || [];
+    const isTelecallingOnly =
+        userRoles.some((r) => r.toLowerCase() === 'telecalling') &&
+        !userRoles.some((r) => ['administrator', 'system manager', 'crm and sales'].includes(r.toLowerCase()));
+
     const proposalPerms = user?.permissions?.actions?.proposal;
     const hasCustomProposal = !!user?.permissions?.custom_permissions_assigned && !!proposalPerms;
-    const canCreateProposal = hasCustomProposal ? !!proposalPerms?.create : true;
-    const canViewProposals = hasCustomProposal ? !!proposalPerms?.view : true;
+    const canCreateProposal = !isTelecallingOnly && (hasCustomProposal ? !!proposalPerms?.create : true);
+    const canViewProposals = !isTelecallingOnly && (hasCustomProposal ? !!proposalPerms?.view : true);
 
     const clientPerms = user?.permissions?.actions?.clients;
     const hasCustomClient = !!user?.permissions?.custom_permissions_assigned && !!clientPerms;
@@ -123,13 +128,19 @@ export function LeadDetailsView() {
 
     const [lead, setLead] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [currentTab, setCurrentTab] = useState(location.state?.leadTab || 'general');
+    const [currentTab, setCurrentTab] = useState(
+        location.state?.leadTab && (location.state.leadTab !== 'proposal' || canViewProposals)
+            ? location.state.leadTab
+            : 'general'
+    );
 
     useEffect(() => {
-        if (location.state?.leadTab) {
+        if (location.state?.leadTab && (location.state.leadTab !== 'proposal' || canViewProposals)) {
             setCurrentTab(location.state.leadTab);
+        } else if (currentTab === 'proposal' && !canViewProposals) {
+            setCurrentTab('general');
         }
-    }, [location.state?.leadTab]);
+    }, [location.state?.leadTab, canViewProposals, currentTab]);
     const [allWorkflowData, setAllWorkflowData] = useState<{ states: string[]; actions: { action: string; next_state: string }[] }>({ states: [], actions: [] });
 
     // Convert Lead State
