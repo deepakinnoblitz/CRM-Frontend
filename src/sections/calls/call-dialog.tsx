@@ -29,6 +29,8 @@ import { type Call, createCall, updateCall, deleteCall, getCall } from 'src/api/
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/confirm-dialog';
 
+import { useAuth } from 'src/auth/auth-context';
+
 import CallNoteDialog from './call-note-dialog';
 // ----------------------------------------------------------------------
 
@@ -79,6 +81,8 @@ const INITIAL_CALL_STATE: Partial<Call> = {
     call_agenda: '',
     call_for: 'Lead',
     outgoing_call_status: 'Scheduled',
+    call_type: 'General',
+    call_owner: '',
     completed_call_status: '',
     call_start_time: '',
     call_end_time: '',
@@ -92,6 +96,7 @@ const INITIAL_CALL_STATE: Partial<Call> = {
 };
 
 export default function CallDialog({ open, onClose, selectedCall, initialData, onSuccess, canEdit = true, canDelete = true }: Props) {
+    const { user } = useAuth();
     const [callData, setCallData] = useState<Partial<Call>>(INITIAL_CALL_STATE);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -211,6 +216,12 @@ export default function CallDialog({ open, onClose, selectedCall, initialData, o
             getDoctypeList('User', ['name', 'full_name']).then((users) => {
                 setUserOptions(users.filter((u: any) => u.name !== 'Administrator' && u.name !== 'Guest'));
             });
+            if (!selectedCall && user?.name) {
+                setCallData((prev) => ({
+                    ...prev,
+                    call_owner: prev.call_owner || user.name,
+                }));
+            }
             fetchCallStatuses({
                 page: 1,
                 page_size: 1000,
@@ -257,6 +268,7 @@ export default function CallDialog({ open, onClose, selectedCall, initialData, o
         } else if (initialData) {
             setCallData({
                 ...INITIAL_CALL_STATE,
+                call_start_time: dayjs().format('YYYY-MM-DDTHH:mm'),
                 ...initialData,
             });
         } else {
@@ -265,7 +277,11 @@ export default function CallDialog({ open, onClose, selectedCall, initialData, o
                 call_start_time: dayjs().format('YYYY-MM-DDTHH:mm'),
             });
         }
+        setFormErrors({});
+        setTimeErrors({});
     }, [selectedCall, initialData, open]);
+
+    const [timeErrors, setTimeErrors] = useState<{ start?: string; end?: string }>({});
 
     const handleSaveCall = async () => {
         const errors: { [key: string]: boolean } = {};
@@ -275,11 +291,29 @@ export default function CallDialog({ open, onClose, selectedCall, initialData, o
         if (callData.call_for === 'Contact' && !callData.contact_name) errors.contact_name = true;
         if (callData.call_for === 'Accounts' && !callData.account_name) errors.account_name = true;
 
-        if (Object.keys(errors).length > 0) {
+        const newTimeErrors: { start?: string; end?: string } = {};
+        const isScheduled = (callData.outgoing_call_status || 'Scheduled') === 'Scheduled';
+        if (isScheduled && !callData.call_start_time) {
+            newTimeErrors.start = 'Start Time is required';
+        } else if (isScheduled && callData.call_start_time && dayjs(callData.call_start_time).isBefore(dayjs().subtract(1, 'minute'))) {
+            newTimeErrors.start = 'Scheduled Start Time cannot be in the past';
+        }
+        if (callData.call_start_time && callData.call_end_time && !dayjs(callData.call_end_time).isAfter(dayjs(callData.call_start_time))) {
+            newTimeErrors.end = 'End Time must be after Start Time';
+        }
+
+        if (Object.keys(errors).length > 0 || Object.keys(newTimeErrors).length > 0) {
             setFormErrors(errors);
-            setSnackbar({ open: true, message: 'Please fill in all required fields', severity: 'error' });
+            setTimeErrors(newTimeErrors);
+            const timeMsg = newTimeErrors.start || newTimeErrors.end;
+            setSnackbar({
+                open: true,
+                message: Object.keys(errors).length > 0 ? 'Please fill in all required fields' : (timeMsg || 'Invalid time schedule'),
+                severity: 'error',
+            });
             return;
         }
+        setTimeErrors({});
 
         try {
             setIsSubmitting(true);
@@ -538,6 +572,63 @@ export default function CallDialog({ open, onClose, selectedCall, initialData, o
                                             </FormControl>
                                         </Grid>
 
+                                        <Grid size={{ xs: 12, md: 6 }}>
+                                            <FormControl fullWidth>
+                                                <InputLabel>Type</InputLabel>
+                                                <Select
+                                                    label="Type"
+                                                    value={callData.call_type || 'General'}
+                                                    MenuProps={{
+                                                        PaperProps: {
+                                                            sx: { '& .MuiMenuItem-root': { fontSize: '0.9rem' } }
+                                                        }
+                                                    }}
+                                                    onChange={(e) => setCallData({ ...callData, call_type: e.target.value as string })}
+                                                >
+                                                    <MenuItem value="General">General</MenuItem>
+                                                    <MenuItem value="Proposal Followup">Proposal Followup</MenuItem>
+                                                </Select>
+                                            </FormControl>
+                                        </Grid>
+
+                                        <Grid size={{ xs: 12, md: 6 }}>
+                                            <Autocomplete
+                                                fullWidth
+                                                options={userOptions}
+                                                ListboxProps={{
+                                                    sx: { '& .MuiAutocomplete-option': { fontSize: '0.9rem' } }
+                                                }}
+                                                getOptionLabel={(option) =>
+                                                    typeof option === 'string'
+                                                        ? option
+                                                        : `${option.full_name || option.name} (${option.name})`
+                                                }
+                                                value={
+                                                    userOptions.find((u) => u.name === (callData.call_owner || user?.name)) || null
+                                                }
+                                                onChange={(_, newValue) =>
+                                                    setCallData({ ...callData, call_owner: newValue?.name || '' })
+                                                }
+                                                renderInput={(params) => (
+                                                    <TextField {...params} label="Assign To" placeholder="Select User" />
+                                                )}
+                                                renderOption={(props, option) => (
+                                                    <li {...props} key={typeof option === 'string' ? option : option.name}>
+                                                        <Stack spacing={0.5} sx={{ py: 0.5 }}>
+                                                            <Typography variant="subtitle2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                                                {typeof option === 'string' ? option : (option.full_name || option.name)}
+                                                            </Typography>
+                                                            {typeof option !== 'string' && option.name && (
+                                                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                                                    ID: {option.name}
+                                                                </Typography>
+                                                            )}
+                                                        </Stack>
+                                                    </li>
+                                                )}
+                                            />
+                                        </Grid>
+
                                         {callData.outgoing_call_status === 'Completed' && (
                                             <Grid size={{ xs: 12, md: 6 }}>
                                                 <Autocomplete
@@ -627,7 +718,16 @@ export default function CallDialog({ open, onClose, selectedCall, initialData, o
                                             label="Start Time"
                                             format="DD-MM-YYYY hh:mm A"
                                             value={callData.call_start_time ? dayjs(callData.call_start_time) : null}
-                                            onChange={(newValue) => setCallData({ ...callData, call_start_time: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' })}
+                                            onChange={(newValue) => {
+                                                setCallData({ ...callData, call_start_time: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' });
+                                                setTimeErrors((prev) => ({ ...prev, start: undefined }));
+                                            }}
+                                            slotProps={{
+                                                textField: {
+                                                    error: Boolean(timeErrors.start),
+                                                    helperText: timeErrors.start,
+                                                },
+                                            }}
                                             sx={{ width: '100%' }}
                                         />
                                     </Grid>
@@ -635,8 +735,18 @@ export default function CallDialog({ open, onClose, selectedCall, initialData, o
                                         <DateTimePicker
                                             label="End Time"
                                             format="DD-MM-YYYY hh:mm A"
+                                            minDateTime={callData.call_start_time ? dayjs(callData.call_start_time) : undefined}
                                             value={callData.call_end_time ? dayjs(callData.call_end_time) : null}
-                                            onChange={(newValue) => setCallData({ ...callData, call_end_time: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' })}
+                                            onChange={(newValue) => {
+                                                setCallData({ ...callData, call_end_time: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' });
+                                                setTimeErrors((prev) => ({ ...prev, end: undefined }));
+                                            }}
+                                            slotProps={{
+                                                textField: {
+                                                    error: Boolean(timeErrors.end),
+                                                    helperText: timeErrors.end,
+                                                },
+                                            }}
                                             sx={{ width: '100%' }}
                                         />
                                     </Grid>

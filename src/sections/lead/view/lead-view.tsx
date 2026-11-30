@@ -392,6 +392,7 @@ export function LeadView() {
   const handleOpenCreate = (initialWorkflowState?: any) => {
     setViewOnly(false);
     setCurrentLeadId(null);
+    setEnquiryDateTime(dayjs().format('YYYY-MM-DD HH:mm:ss'));
     setCountry('India');
     setState('Tamil Nadu');
     setCity('');

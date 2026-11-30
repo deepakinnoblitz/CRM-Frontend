@@ -34,6 +34,7 @@ import { useAuth } from 'src/auth/auth-context';
 import { TodayActivitiesWidget } from '../today-activities-widget';
 import { AnalyticsWidgetSummary } from '../analytics-widget-summary';
 import { AnalyticsCurrentVisits } from '../analytics-current-visits';
+import { ProposalFollowupsWidget } from '../proposal-followups-widget';
 
 // ----------------------------------------------------------------------
 
@@ -47,6 +48,9 @@ export function TechnicalSalesDashboardView() {
         contacts: 0,
         accounts: 0,
         proposals: 0,
+        proposals_sent: 0,
+        proposals_approved: 0,
+        proposals_rejected: 0,
         leads_by_status: [],
         proposals_by_status: [],
         charts: {
@@ -56,11 +60,15 @@ export function TechnicalSalesDashboardView() {
             contacts: [0, 0, 0, 0, 0, 0, 0],
             accounts: [0, 0, 0, 0, 0, 0, 0],
             proposals: [0, 0, 0, 0, 0, 0, 0],
+            proposals_sent: [0, 0, 0, 0, 0, 0, 0],
+            proposals_approved: [0, 0, 0, 0, 0, 0, 0],
+            proposals_rejected: [0, 0, 0, 0, 0, 0, 0],
         },
     });
     const [activities, setActivities] = useState<TodayActivities>({
         calls: [],
         meetings: [],
+        proposal_followups: [],
     });
 
     const [dateFilter, setDateFilter] = useState<string>('Filter');
@@ -278,40 +286,8 @@ export function TechnicalSalesDashboardView() {
                     </Box>
                 </Grid>
 
-                {/* Row 2: 3 cards (Total Clients, Total Company, Total Proposals) */}
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <Box onClick={() => navigate('/contacts')} sx={{ cursor: 'pointer' }}>
-                        <AnalyticsWidgetSummary
-                            title="Total Clients"
-                            percent={getPercentChange(stats.charts?.contacts)}
-                            total={stats.contacts || 0}
-                            color="secondary"
-                            icon={<img alt="Contacts" src={`${import.meta.env.BASE_URL}assets/icons/glass/clients.png`} height={45} width={70} />}
-                            chart={{
-                                categories: stats.charts?.categories || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                                series: stats.charts?.contacts || [0, 0, 0, 0, 0, 0, 0],
-                            }}
-                        />
-                    </Box>
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <Box onClick={() => navigate('/accounts')} sx={{ cursor: 'pointer' }}>
-                        <AnalyticsWidgetSummary
-                            title="Total Company"
-                            percent={getPercentChange(stats.charts?.accounts)}
-                            total={stats.accounts || 0}
-                            color="info"
-                            icon={<img alt="Accounts" src={`${import.meta.env.BASE_URL}assets/icons/glass/company.png`} height={45} width={50} />}
-                            chart={{
-                                categories: stats.charts?.categories || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-                                series: stats.charts?.accounts || [0, 0, 0, 0, 0, 0, 0],
-                            }}
-                        />
-                    </Box>
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                {/* Row 2: 4 cards (Proposal Sent, Proposal Approved, Proposal Rejected, Total Proposals) */}
+                                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
                     <Box onClick={() => navigate('/proposals')} sx={{ cursor: 'pointer' }}>
                         <AnalyticsWidgetSummary
                             title="Total Proposals"
@@ -326,6 +302,54 @@ export function TechnicalSalesDashboardView() {
                         />
                     </Box>
                 </Grid>
+                
+                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                    <Box onClick={() => navigate('/proposals?status=Sent')} sx={{ cursor: 'pointer' }}>
+                        <AnalyticsWidgetSummary
+                            title="Proposal Sent"
+                            percent={getPercentChange(stats.charts?.proposals_sent)}
+                            total={stats.proposals_sent || 0}
+                            color="info"
+                            icon={<img alt="Proposal Sent" src={`${import.meta.env.BASE_URL}assets/icons/glass/proposal-sent.png`} height={48} width={48} />}
+                            chart={{
+                                categories: stats.charts?.categories || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                                series: stats.charts?.proposals_sent || [0, 0, 0, 0, 0, 0, 0],
+                            }}
+                        />
+                    </Box>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                    <Box onClick={() => navigate('/proposals?status=Approved')} sx={{ cursor: 'pointer' }}>
+                        <AnalyticsWidgetSummary
+                            title="Proposal Approved"
+                            percent={getPercentChange(stats.charts?.proposals_approved)}
+                            total={stats.proposals_approved || 0}
+                            color="success"
+                            icon={<img alt="Proposal Approved" src={`${import.meta.env.BASE_URL}assets/icons/glass/proposal-approved.png`} height={48} width={48} />}
+                            chart={{
+                                categories: stats.charts?.categories || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                                series: stats.charts?.proposals_approved || [0, 0, 0, 0, 0, 0, 0],
+                            }}
+                        />
+                    </Box>
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+                    <Box onClick={() => navigate('/proposals?status=Rejected')} sx={{ cursor: 'pointer' }}>
+                        <AnalyticsWidgetSummary
+                            title="Proposal Rejected"
+                            percent={getPercentChange(stats.charts?.proposals_rejected)}
+                            total={stats.proposals_rejected || 0}
+                            color="error"
+                            icon={<img alt="Proposal Rejected" src={`${import.meta.env.BASE_URL}assets/icons/glass/proposal-rejected.png`} height={48} width={48} />}
+                            chart={{
+                                categories: stats.charts?.categories || ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                                series: stats.charts?.proposals_rejected || [0, 0, 0, 0, 0, 0, 0],
+                            }}
+                        />
+                    </Box>
+                </Grid>
 
                 {/* Today's Activities */}
                 <Grid size={{ xs: 12 }}>
@@ -333,6 +357,11 @@ export function TechnicalSalesDashboardView() {
                         calls={activities.calls || []}
                         meetings={activities.meetings || []}
                     />
+                </Grid>
+
+                {/* Today's Proposal Followups */}
+                <Grid size={{ xs: 12 }}>
+                    <ProposalFollowupsWidget calls={activities.proposal_followups || []} />
                 </Grid>
 
                 {/* Leads by Status */}

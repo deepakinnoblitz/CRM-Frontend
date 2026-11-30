@@ -810,39 +810,72 @@ export function LeadDetailsView() {
                     {(() => {
                         const stages = allWorkflowData.states.length > 0 ? allWorkflowData.states : ['New Lead'];
                         const effectiveLeadStage = lead.workflow_state || lead.status || 'New Lead';
-                        const currentActiveStage = selectedStage || effectiveLeadStage;
-                        const activeIndex = stages.findIndex(s => s === currentActiveStage);
+                        const visitedStages = new Set<string>([effectiveLeadStage]);
+                        (lead.converted_pipeline_timeline || []).forEach((item: any) => {
+                            if (item?.state_from) visitedStages.add(item.state_from);
+                            if (item?.state_to) visitedStages.add(item.state_to);
+                        });
+
+                        const getActiveStageColor = (stageName: string) => {
+                            if (stageName === 'Qualified' || stageName === 'Project Awarded') return '#0E9F6E';
+                            if (stageName === 'Not Interested' || stageName === 'In Active') return '#E02424';
+                            return '#2081C3';
+                        };
 
                         return stages.map((stage: string, index: number) => {
-                            const isCompletedOrActive = index <= activeIndex;
-                            const isActive = stage === currentActiveStage;
+                            const isCurrent = stage === effectiveLeadStage;
+                            const isPendingSelection = !!selectedStage && selectedStage !== effectiveLeadStage && stage === selectedStage;
+                            const isVisited = visitedStages.has(stage) && !isCurrent;
+
+                            let bgcolor = '#e0e0e0b5';
+                            let textColor: string = '#4c545a';
+
+                            if (isCurrent) {
+                                bgcolor = '#2081C3';
+                                textColor = '#ffffff';
+                            } else if (isPendingSelection) {
+                                bgcolor = '#DBEAFE';
+                                textColor = '#1D4ED8';
+                            } else if (isVisited) {
+                                bgcolor = '#BBF7D0';
+                                textColor = '#166534';
+                            }
 
                             return (
                                 <Box
                                     key={stage}
                                     onClick={() => setSelectedStage(stage)}
+                                    title={
+                                        isCurrent
+                                            ? 'Current Stage'
+                                            : isPendingSelection
+                                                ? 'Selected (Click Edit Status to save)'
+                                                : isVisited
+                                                    ? 'Completed Stage'
+                                                    : 'Not Visited'
+                                    }
                                     sx={{
-                                        height: 46,
+                                        height: isCurrent ? 52 : 44,
                                         display: 'flex',
-                                        flex: '1 1 0',
-                                        minWidth: { xs: 100, md: 92 },
+                                        flex: isCurrent ? '1.2 1 0' : '1 1 0',
+                                        minWidth: isCurrent ? { xs: 112, md: 108 } : { xs: 100, md: 92 },
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        px: 1,
+                                        px: isCurrent ? 1.5 : 1,
                                         ml: index === 0 ? 0 : '-10px',
                                         cursor: 'pointer',
                                         userSelect: 'none',
                                         clipPath: getClipPath(index, stages.length),
-                                        bgcolor: isCompletedOrActive ? '#2081C3' : '#e0e0e0b5',
-                                        color: isCompletedOrActive ? 'common.white' : '#4c545a',
-                                        fontWeight: isActive ? 800 : 600,
-                                        fontSize: { xs: 11, md: 11.5 },
+                                        bgcolor,
+                                        color: textColor,
+                                        fontWeight: isCurrent || isPendingSelection ? 800 : 600,
+                                        fontSize: isCurrent ? { xs: 12, md: 12.5 } : { xs: 11, md: 11.5 },
                                         lineHeight: 1.15,
                                         textAlign: 'center',
                                         transition: 'all 0.2s',
                                         whiteSpace: 'pre-line',
                                         position: 'relative',
-                                        zIndex: stages.length - index,
+                                        zIndex: isCurrent ? stages.length + 2 : stages.length - index,
                                         '&:hover': {
                                             opacity: 0.88,
                                         }

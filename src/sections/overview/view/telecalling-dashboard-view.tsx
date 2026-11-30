@@ -32,6 +32,7 @@ import { useAuth } from 'src/auth/auth-context';
 import { TodayActivitiesWidget } from '../today-activities-widget';
 import { AnalyticsWidgetSummary } from '../analytics-widget-summary';
 import { AnalyticsCurrentVisits } from '../analytics-current-visits';
+import { ProposalFollowupsWidget } from '../proposal-followups-widget';
 
 // ----------------------------------------------------------------------
 
@@ -63,6 +64,7 @@ export function TelecallingDashboardView() {
   const [activities, setActivities] = useState<TodayActivities>({
     calls: [],
     meetings: [],
+    proposal_followups: [],
   });
 
   const [calendarEvents, setCalendarEvents] = useState<TelecallingCalendarEvent[]>([]);
@@ -329,6 +331,11 @@ export function TelecallingDashboardView() {
             calls={activities?.calls || []}
             meetings={activities?.meetings || []}
           />
+        </Grid>
+
+        {/* Row 2b: Today's Proposal Followups */}
+        <Grid size={{ xs: 12 }}>
+          <ProposalFollowupsWidget calls={activities?.proposal_followups || []} />
         </Grid>
 
         {/* Row 3: Leads by Status Pie Chart (Full Width) */}

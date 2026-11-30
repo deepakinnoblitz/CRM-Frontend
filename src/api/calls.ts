@@ -14,6 +14,8 @@ export interface Call {
     call_start_time: string;
     call_end_time?: string;
     outgoing_call_status: string;
+    call_type?: string;
+    call_owner?: string;
     completed_call_status?: string;
     completed_call_notes?: string;
     call_purpose?: string;
@@ -45,6 +47,8 @@ export async function fetchCalls(start?: string, end?: string): Promise<Call[]> 
             "call_start_time",
             "call_end_time",
             "outgoing_call_status",
+            "call_type",
+            "call_owner",
             "completed_call_status",
             "completed_call_notes",
             "call_notes",

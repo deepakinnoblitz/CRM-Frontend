@@ -43,6 +43,8 @@ export interface Call {
     call_end_time?: string;
     outgoing_call_status: string;
     call_purpose?: string;
+    call_type?: string;
+    call_owner?: string;
 }
 
 export interface Meeting {
@@ -53,6 +55,8 @@ export interface Meeting {
     from: string;
     to?: string;
     outgoing_call_status: string;
+    meeting_type?: string;
+    meeting_owner?: string;
     meeting_venue?: string;
     location?: string;
 }
@@ -60,6 +64,7 @@ export interface Meeting {
 export interface TodayActivities {
     calls: Call[];
     meetings: Meeting[];
+    proposal_followups?: Call[];
 }
 
 export async function fetchDashboardStats(start_date?: string, end_date?: string): Promise<DashboardStats> {
@@ -661,6 +666,9 @@ export interface TechnicalSalesDashboardStats {
     contacts: number;
     accounts: number;
     proposals: number;
+    proposals_sent: number;
+    proposals_approved: number;
+    proposals_rejected: number;
     leads_by_status: Array<{ status: string; count: number }>;
     proposals_by_status: Array<{ status: string; count: number }>;
     charts: {
@@ -670,6 +678,9 @@ export interface TechnicalSalesDashboardStats {
         contacts: number[];
         accounts: number[];
         proposals: number[];
+        proposals_sent: number[];
+        proposals_approved: number[];
+        proposals_rejected: number[];
     };
 }
 
@@ -681,6 +692,9 @@ export async function fetchTechnicalSalesDashboardStats(start_date?: string, end
         contacts: [0, 0, 0, 0, 0, 0, 0],
         accounts: [0, 0, 0, 0, 0, 0, 0],
         proposals: [0, 0, 0, 0, 0, 0, 0],
+        proposals_sent: [0, 0, 0, 0, 0, 0, 0],
+        proposals_approved: [0, 0, 0, 0, 0, 0, 0],
+        proposals_rejected: [0, 0, 0, 0, 0, 0, 0],
     };
     try {
         let url = '/api/method/company.company.frontend_api.get_technical_sales_dashboard_stats';
@@ -702,6 +716,9 @@ export async function fetchTechnicalSalesDashboardStats(start_date?: string, end
             contacts: m.contacts || 0,
             accounts: m.accounts || 0,
             proposals: m.proposals || 0,
+            proposals_sent: m.proposals_sent || 0,
+            proposals_approved: m.proposals_approved || 0,
+            proposals_rejected: m.proposals_rejected || 0,
             leads_by_status: m.leads_by_status || [],
             proposals_by_status: m.proposals_by_status || [],
             charts: m.charts || defaultCharts,
@@ -714,6 +731,9 @@ export async function fetchTechnicalSalesDashboardStats(start_date?: string, end
             contacts: 0,
             accounts: 0,
             proposals: 0,
+            proposals_sent: 0,
+            proposals_approved: 0,
+            proposals_rejected: 0,
             leads_by_status: [],
             proposals_by_status: [],
             charts: defaultCharts,

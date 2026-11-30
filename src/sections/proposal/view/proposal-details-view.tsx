@@ -14,6 +14,7 @@ import {
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
+import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import Alert from '@mui/material/Alert';
@@ -41,6 +42,7 @@ import { fDate } from 'src/utils/format-time';
 import { handleDownload, handleDirectPrint } from 'src/utils/print';
 
 import { getDoc } from 'src/api/leads';
+import { CONFIG } from 'src/config-global';
 import { getAccount } from 'src/api/accounts';
 import { DashboardContent } from 'src/layouts/dashboard';
 import { getProposal, updateProposal, getProposalPrintUrl } from 'src/api/proposal';
@@ -48,6 +50,9 @@ import { getProposal, updateProposal, getProposalPrintUrl } from 'src/api/propos
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { ConfirmDialog } from 'src/components/confirm-dialog';
+
+import CallDialog from 'src/sections/calls/call-dialog';
+import MeetingDialog from 'src/sections/meetings/meeting-dialog';
 
 import { useAuth } from 'src/auth/auth-context';
 // ----------------------------------------------------------------------
@@ -78,6 +83,9 @@ export function ProposalDetailsView() {
     const { id } = useParams<{ id: string }>();
     const router = useRouter();
     const location = useLocation();
+    const [openFollowupTypeDialog, setOpenFollowupTypeDialog] = useState(false);
+    const [openFollowupCall, setOpenFollowupCall] = useState(false);
+    const [openFollowupMeeting, setOpenFollowupMeeting] = useState(false);
     const theme = useTheme();
 
     const backUrl = location.state?.from || '/proposals';
@@ -231,6 +239,21 @@ export function ProposalDetailsView() {
                         sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: 'none', px: 2.5 }}
                     >
                         Go Back
+                    </Button>
+                    <Button
+                        variant="contained"
+                        onClick={() => setOpenFollowupTypeDialog(true)}
+                        startIcon={<Iconify icon={"solar:phone-calling-rounded-bold" as any} width={18} />}
+                        sx={{
+                            borderRadius: 1.5,
+                            fontWeight: 600,
+                            textTransform: 'none',
+                            bgcolor: '#0e9f6e',
+                            color: 'common.white',
+                            '&:hover': { bgcolor: '#057a55' },
+                        }}
+                    >
+                        Create Proposal Followup
                     </Button>
                     {canEditProposal &&(
                         <Button
@@ -687,6 +710,141 @@ export function ProposalDetailsView() {
             <Backdrop sx={{ color: '#fff', zIndex: (t) => t.zIndex.drawer + 1 }} open={printing}>
                 <CircularProgress color="inherit" />
             </Backdrop>
+
+            <Dialog
+                open={openFollowupTypeDialog}
+                onClose={() => setOpenFollowupTypeDialog(false)}
+                maxWidth="sm"
+                fullWidth
+                PaperProps={{
+                    sx: { borderRadius: 3, p: 1 }
+                }}
+            >
+                <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
+                    Choose Event Type
+                    <IconButton onClick={() => setOpenFollowupTypeDialog(false)} sx={{ color: 'text.secondary' }}>
+                        <Iconify icon="mingcute:close-line" />
+                    </IconButton>
+                </DialogTitle>
+                <DialogContent>
+                    <Grid container spacing={2} sx={{ py: 2 }}>
+                        {[
+                            {
+                                label: 'Calls',
+                                icon: `${CONFIG.assetsDir}/images/calls-3d-white.png`,
+                                color: 'primary' as const,
+                                sub: 'Schedule a call',
+                                handler: () => {
+                                    setOpenFollowupTypeDialog(false);
+                                    setOpenFollowupCall(true);
+                                },
+                            },
+                            {
+                                label: 'Meeting',
+                                icon: `${CONFIG.assetsDir}/images/meeting-3d-white.png`,
+                                color: 'success' as const,
+                                sub: 'Schedule a meeting',
+                                handler: () => {
+                                    setOpenFollowupTypeDialog(false);
+                                    setOpenFollowupMeeting(true);
+                                },
+                            },
+                        ].map((item) => (
+                            <Grid key={item.label} size={{ xs: 12, md: 6 }}>
+                                <Box
+                                    onClick={item.handler}
+                                    sx={{
+                                        p: 3,
+                                        borderRadius: 2.5,
+                                        cursor: 'pointer',
+                                        transition: theme.transitions.create(['all'], {
+                                            duration: theme.transitions.duration.shorter,
+                                        }),
+                                        textAlign: 'center',
+                                        bgcolor: alpha(theme.palette[item.color].main, 0.04),
+                                        border: `1px solid ${alpha(theme.palette[item.color].main, 0.1)}`,
+                                        backdropFilter: 'blur(12px) saturate(160%)',
+                                        '&:hover': {
+                                            bgcolor: alpha(theme.palette[item.color].main, 0.08),
+                                            borderColor: theme.palette[item.color].main,
+                                            transform: 'translateY(-6px)',
+                                            boxShadow: `0 12px 24px -4px ${alpha(theme.palette[item.color].main, 0.16)}`,
+                                            '& img': {
+                                                transform: 'scale(1.1) rotate(5deg)',
+                                            },
+                                        },
+                                    }}
+                                >
+                                    <Box
+                                        sx={{
+                                            mb: 1,
+                                            display: 'inline-flex',
+                                            transition: theme.transitions.create(['transform']),
+                                        }}
+                                    >
+                                        <Box
+                                            component="img"
+                                            src={item.icon}
+                                            sx={{
+                                                width: 80,
+                                                height: 80,
+                                                objectFit: 'contain',
+                                                mixBlendMode: 'multiply',
+                                                filter: 'contrast(1.2) brightness(1.1)',
+                                                transition: theme.transitions.create(['transform']),
+                                            }}
+                                        />
+                                    </Box>
+                                    <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.5 }}>
+                                        {item.label}
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ color: 'text.secondary', fontSize: '0.813rem' }}>
+                                        {item.sub}
+                                    </Typography>
+                                </Box>
+                            </Grid>
+                        ))}
+                    </Grid>
+                </DialogContent>
+            </Dialog>
+
+            <CallDialog
+                open={openFollowupCall}
+                onClose={() => setOpenFollowupCall(false)}
+                initialData={{
+                    call_for: proposal.lead ? 'Lead' : 'Accounts',
+                    lead_name: proposal.lead || '',
+                    call_type: 'Proposal Followup',
+                    title: `Proposal Followup - ${proposal.proposal_title || proposal.name}`,
+                }}
+                onSuccess={() => {
+                    setOpenFollowupCall(false);
+                    setSnackbar({
+                        open: true,
+                        message: 'Proposal Followup Call created successfully',
+                        severity: 'success',
+                    });
+                }}
+            />
+
+            <MeetingDialog
+                open={openFollowupMeeting}
+                onClose={() => setOpenFollowupMeeting(false)}
+                initialData={{
+                    meet_for: proposal.lead ? 'Lead' : 'Accounts',
+                    lead_name: proposal.lead || '',
+                    meeting_type: 'Proposal Followup',
+                    title: `Proposal Followup - ${proposal.proposal_title || proposal.name}`,
+                }}
+                onSuccess={() => {
+                    setOpenFollowupMeeting(false);
+                    setSnackbar({
+                        open: true,
+                        message: 'Proposal Followup Meeting created successfully',
+                        severity: 'success',
+                    });
+                }}
+            />
         </DashboardContent>
     );
 }
