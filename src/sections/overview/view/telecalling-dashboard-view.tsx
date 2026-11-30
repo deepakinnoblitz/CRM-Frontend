@@ -368,7 +368,7 @@ export function TelecallingDashboardView() {
               onEventClick={(event) => {
                 const leadName = event?.extendedProps?.lead_name || event?.lead_name;
                 if (leadName) {
-                  navigate(`/leads/${encodeURIComponent(leadName)}`);
+                  navigate(`/leads/${encodeURIComponent(leadName)}/view`);
                 }
               }}
             />
