@@ -464,13 +464,62 @@ export const telecallingNavData: NavItem[] = [
 ];
 
 
+// ----------------------  Technical Sales NavBar ---------------------------------------------------
+const TECHNICAL_SALES_EXCLUDED_TITLES = new Set([
+  'Prospects',
+  'Purchases',
+  'Mail Automation',
+  'WhatsApp Automation',
+  'Lead Integration',
+]);
+
+const TECHNICAL_SALES_EXCLUDED_MASTERS = new Set([
+  'Item',
+  'Payment Terms',
+  'Payment Type',
+  'Tax Types',
+  'Company Bank Account',
+  'Email Template Category',
+  'WhatsApp Template Category',
+]);
+
+const TECHNICAL_SALES_EXCLUDED_REPORTS = new Set([
+  'Prospects Report',
+  'Estimation Report',
+  'Invoice Report',
+  'Purchase Report',
+  'Invoice Collection Summary',
+  'Purchase Settlement Report',
+]);
+
+export const technicalSalesNavData: NavItem[] = crmAndSalesNavData
+  .filter((item) => !TECHNICAL_SALES_EXCLUDED_TITLES.has(item.title))
+  .map((item) => {
+    if (item.title === 'Masters' && item.children) {
+      return {
+        ...item,
+        children: item.children
+          .filter((c) => !TECHNICAL_SALES_EXCLUDED_MASTERS.has(c.title))
+          .map((c) => (c.title === 'Service' ? { ...c, title: 'Requirement' } : c)),
+      };
+    }
+    if (item.title === 'Reports' && item.children) {
+      return {
+        ...item,
+        children: item.children.filter((c) => !TECHNICAL_SALES_EXCLUDED_REPORTS.has(c.title)),
+      };
+    }
+    return item;
+  });
+
+
 // Helper function to check if user has any valid role
 export function hasValidRole(roles: string[] = []): boolean {
   if (roles.includes('Administrator')) {
     return true;
   }
 
-  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling'];
+  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales'];
   const hasValid = roles.some((role) => {
     const matches = validRolePatterns.includes(role);
     return matches;
@@ -659,6 +708,11 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
 
     if (hasRole('Telecalling')) {
       addItems(telecallingNavData);
+      hasCustomRole = true;
+    }
+
+    if (hasRole('Technical Sales')) {
+      addItems(technicalSalesNavData);
       hasCustomRole = true;
     }
   }

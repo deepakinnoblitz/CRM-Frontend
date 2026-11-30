@@ -77,15 +77,22 @@ import { ContactDetailsDialog } from '../../report/contact/contact-details-dialo
 const filter = createFilterOptions<any>();
 
 export function LeadView() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const table = useTable();
+  const userRoles: string[] = user?.roles || [];
+  const isTechnicalSales =
+    userRoles.some((r) => r.toLowerCase() === 'technical sales') &&
+    !userRoles.some((r) => ['administrator', 'system manager'].includes(r.toLowerCase()));
+  const urlQuality = new URLSearchParams(window.location.search).get('quality');
+
   const [filterName, setFilterName] = useState('');
   const [filters, setFilters] = useState({
     status: 'all',
     workflow_state: 'all',
     leads_from: 'all',
     service: 'all',
-    quality: new URLSearchParams(window.location.search).get('quality') || 'all',
+    quality: urlQuality || (isTechnicalSales ? 'Hot' : 'all'),
     country: 'all',
     state: 'all',
     city: 'all',
@@ -186,7 +193,6 @@ export function LeadView() {
   const [openConvertConfirm, setOpenConvertConfirm] = useState(false);
 
   // Permissions State
-  const { user } = useAuth();
   const [permissions, setPermissions] = useState<{ read: boolean; write: boolean; delete: boolean }>({
     read: true,
     write: true,
@@ -269,7 +275,7 @@ export function LeadView() {
       workflow_state: 'all',
       leads_from: 'all',
       service: 'all',
-      quality: 'all',
+      quality: isTechnicalSales ? 'Hot' : 'all',
       country: 'all',
       state: 'all',
       city: 'all',
@@ -282,7 +288,7 @@ export function LeadView() {
     filters.workflow_state !== 'all' ||
     filters.leads_from !== 'all' ||
     filters.service !== 'all' ||
-    filters.quality !== 'all' ||
+    filters.quality !== (isTechnicalSales ? 'Hot' : 'all') ||
     filters.country !== 'all' ||
     filters.state !== 'all' ||
     filters.city !== 'all' ||

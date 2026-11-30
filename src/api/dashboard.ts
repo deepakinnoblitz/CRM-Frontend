@@ -655,6 +655,72 @@ export async function fetchMonthlyEmployee(): Promise<any> {
     }
 }
 
+export interface TechnicalSalesDashboardStats {
+    leads: number;
+    hot_leads: number;
+    contacts: number;
+    accounts: number;
+    proposals: number;
+    leads_by_status: Array<{ status: string; count: number }>;
+    proposals_by_status: Array<{ status: string; count: number }>;
+    charts: {
+        categories: string[];
+        leads: number[];
+        hot_leads: number[];
+        contacts: number[];
+        accounts: number[];
+        proposals: number[];
+    };
+}
+
+export async function fetchTechnicalSalesDashboardStats(start_date?: string, end_date?: string): Promise<TechnicalSalesDashboardStats> {
+    const defaultCharts = {
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        leads: [0, 0, 0, 0, 0, 0, 0],
+        hot_leads: [0, 0, 0, 0, 0, 0, 0],
+        contacts: [0, 0, 0, 0, 0, 0, 0],
+        accounts: [0, 0, 0, 0, 0, 0, 0],
+        proposals: [0, 0, 0, 0, 0, 0, 0],
+    };
+    try {
+        let url = '/api/method/company.company.frontend_api.get_technical_sales_dashboard_stats';
+        const params = new URLSearchParams();
+        if (start_date) params.append('start_date', start_date);
+        if (end_date) params.append('end_date', end_date);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(handleFrappeError(error, 'Failed to fetch technical sales dashboard stats'));
+        }
+        const data = await res.json();
+        const m = data.message || {};
+        return {
+            leads: m.leads || 0,
+            hot_leads: m.hot_leads || 0,
+            contacts: m.contacts || 0,
+            accounts: m.accounts || 0,
+            proposals: m.proposals || 0,
+            leads_by_status: m.leads_by_status || [],
+            proposals_by_status: m.proposals_by_status || [],
+            charts: m.charts || defaultCharts,
+        };
+    } catch (error) {
+        console.error('Failed to fetch technical sales dashboard stats:', error);
+        return {
+            leads: 0,
+            hot_leads: 0,
+            contacts: 0,
+            accounts: 0,
+            proposals: 0,
+            leads_by_status: [],
+            proposals_by_status: [],
+            charts: defaultCharts,
+        };
+    }
+}
+
 export interface TelecallingDashboardStats {
     all_leads: number;
     average_followup: number;

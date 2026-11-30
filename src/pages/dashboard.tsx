@@ -7,6 +7,7 @@ import { SalesDashboardView } from 'src/sections/overview/view/sales-dashboard-v
 import { EmployeeDashboardView } from 'src/sections/overview/view/employee-dashboard-view';
 import { CombinedDashboardView } from 'src/sections/overview/view/combined-dashboard-view';
 import { TelecallingDashboardView } from 'src/sections/overview/view/telecalling-dashboard-view';
+import { TechnicalSalesDashboardView } from 'src/sections/overview/view/technical-sales-dashboard-view';
 import { OverviewAnalyticsView as CRMDashboard } from 'src/sections/overview/view/overview-analytics-view';
 
 import { useAuth } from 'src/auth/auth-context';
@@ -23,6 +24,7 @@ export default function Page() {
   const isCRM = user?.roles?.some((role: string) => role.toLowerCase() === 'crm user');
   const isSalesAndCRM = user?.roles?.some((role: string) => role.toLowerCase() === 'crm and sales');
   const isTelecalling = user?.roles?.some((role: string) => role.toLowerCase() === 'telecalling');
+  const isTechnicalSales = user?.roles?.some((role: string) => role.toLowerCase() === 'technical sales');
   const isAdmin = user?.roles?.some((role: string) => ['administrator', 'system manager'].includes(role.toLowerCase()));
 
   const hasMultipleRoles = (isHR && (isSales || isCRM || isSalesAndCRM)) || isAdmin;
@@ -42,6 +44,7 @@ export default function Page() {
     if (isEmployee) return <EmployeeDashboardView />;
     if (isAdmin) return <CRMDashboard />;
     if (isSalesAndCRM) return <CombinedDashboardView />;
+    if (isTechnicalSales) return <TechnicalSalesDashboardView />;
     if (isTelecalling) return <TelecallingDashboardView />;
     if (isSales) return <SalesDashboardView />;
     if (isCRM) return <CRMDashboard />;

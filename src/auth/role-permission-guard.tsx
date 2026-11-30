@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useLocation, Navigate } from 'react-router-dom';
 
 import { useAuth } from './auth-context';
-import { hrNavData, employeeNavData, crmAndSalesNavData, telecallingNavData } from '../layouts/nav-config-dashboard';
+import { hrNavData, employeeNavData, crmAndSalesNavData, telecallingNavData, technicalSalesNavData } from '../layouts/nav-config-dashboard';
 
 type RolePermissionGuardProps = {
     children: ReactNode;
@@ -51,21 +51,26 @@ export function RolePermissionGuard({ children, actionKey }: RolePermissionGuard
             const isEmployeePath = matchNavPath(employeeNavData, pathname);
             // Check if current path belongs to Telecalling Nav Config
             const isTelecallingPath = matchNavPath(telecallingNavData, pathname);
+            // Check if current path belongs to Technical Sales Nav Config
+            const isTechnicalSalesPath = matchNavPath(technicalSalesNavData, pathname);
 
             const hasHRRole = roles.includes('HR');
             const hasCRMRole = roles.includes('CRM And Sales');
             const hasEmployeeRole = roles.includes('Employee');
             const hasTelecallingRole = roles.some((role) => role.toLowerCase() === 'telecalling');
+            const hasTechnicalSalesRole = roles.some((role) => role.toLowerCase() === 'technical sales');
 
-            if (isTelecallingPath && hasTelecallingRole) {
+            if (isTechnicalSalesPath && hasTechnicalSalesRole) {
+                // Allowed - technical sales path accessed by Technical Sales role
+            } else if (isTelecallingPath && hasTelecallingRole) {
                 // Allowed - telecalling path accessed by Telecalling role
-            } else if (isEmployeePath && (hasEmployeeRole || hasHRRole || hasCRMRole || hasTelecallingRole)) {
+            } else if (isEmployeePath && (hasEmployeeRole || hasHRRole || hasCRMRole || hasTelecallingRole || hasTechnicalSalesRole)) {
                 // Allowed - employee path accessed by user with valid module role
             } else if (isHRPath && !hasHRRole) {
                 return <Navigate to="/access-denied" replace />;
             } else if (isCRMPath && !hasCRMRole) {
                 return <Navigate to="/access-denied" replace />;
-            } else if (isEmployeePath && !hasEmployeeRole && !hasHRRole && !hasCRMRole && !hasTelecallingRole) {
+            } else if (isEmployeePath && !hasEmployeeRole && !hasHRRole && !hasCRMRole && !hasTelecallingRole && !hasTechnicalSalesRole) {
                 return <Navigate to="/access-denied" replace />;
             }
         }
