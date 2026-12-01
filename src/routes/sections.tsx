@@ -61,6 +61,11 @@ export const ProposalListPage = lazy(() => import('src/pages/proposals/list'));
 export const ProposalCreatePage = lazy(() => import('src/pages/proposals/new'));
 export const ProposalEditPage = lazy(() => import('src/pages/proposals/edit'));
 export const ProposalDetailsPage = lazy(() => import('src/pages/proposals/details'));
+export const TenderListPage = lazy(() => import('src/pages/tender/list'));
+export const TenderCreatePage = lazy(() => import('src/pages/tender/new'));
+export const TenderEditPage = lazy(() => import('src/pages/tender/edit'));
+export const TenderDetailsPage = lazy(() => import('src/pages/tender/details'));
+export const TenderSourcePage = lazy(() => import('src/pages/tender-sources'));
 
 export const RolePermissionListPage = lazy(() => import('src/pages/role-permissions/list'));
 export const RolePermissionCreatePage = lazy(() => import('src/pages/role-permissions/new'));
@@ -316,6 +321,16 @@ export const routesSection: RouteObject[] = [
           { path: ':id/view', element: <RolePermissionGuard actionKey="proposal"><ProposalDetailsPage /></RolePermissionGuard> },
         ],
       },
+      {
+        path: 'tenders',
+        children: [
+          { index: true, element: <TenderListPage /> },
+          { path: 'new', element: <TenderCreatePage /> },
+          { path: ':id/edit', element: <TenderEditPage /> },
+          { path: ':id/view', element: <TenderDetailsPage /> },
+        ],
+      },
+      { path: 'tender-sources', element: <TenderSourcePage /> },
       {
         path: 'role-permissions',
         children: [

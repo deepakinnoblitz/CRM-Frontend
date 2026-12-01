@@ -741,6 +741,84 @@ export async function fetchTechnicalSalesDashboardStats(start_date?: string, end
     }
 }
 
+export interface DisqualifiedTenderItem {
+    name: string;
+    tender_number: string;
+    department_name: string;
+    portal: string;
+    result_date?: string;
+    disqualification_reason?: string;
+}
+
+export interface TenderDashboardStats {
+    to_submit: number;
+    submitted: number;
+    won: number;
+    lost: number;
+    disqualified: number;
+    disqualified_list: DisqualifiedTenderItem[];
+    tenders_by_stage: Array<{ status: string; count: number }>;
+    tenders_by_portal: Array<{ status: string; count: number }>;
+    charts: {
+        categories: string[];
+        to_submit: number[];
+        submitted: number[];
+        won: number[];
+        lost: number[];
+        disqualified: number[];
+    };
+}
+
+export async function fetchTenderDashboardStats(start_date?: string, end_date?: string): Promise<TenderDashboardStats> {
+    const defaultCharts = {
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        to_submit: [0, 0, 0, 0, 0, 0, 0],
+        submitted: [0, 0, 0, 0, 0, 0, 0],
+        won: [0, 0, 0, 0, 0, 0, 0],
+        lost: [0, 0, 0, 0, 0, 0, 0],
+        disqualified: [0, 0, 0, 0, 0, 0, 0],
+    };
+    try {
+        let url = '/api/method/company.company.frontend_api.get_tender_dashboard_stats';
+        const params = new URLSearchParams();
+        if (start_date) params.append('start_date', start_date);
+        if (end_date) params.append('end_date', end_date);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(handleFrappeError(error, 'Failed to fetch tender dashboard stats'));
+        }
+        const data = await res.json();
+        const m = data.message || {};
+        return {
+            to_submit: m.to_submit || 0,
+            submitted: m.submitted || 0,
+            won: m.won || 0,
+            lost: m.lost || 0,
+            disqualified: m.disqualified || 0,
+            disqualified_list: m.disqualified_list || [],
+            tenders_by_stage: m.tenders_by_stage || [],
+            tenders_by_portal: m.tenders_by_portal || [],
+            charts: m.charts || defaultCharts,
+        };
+    } catch (error) {
+        console.error('Failed to fetch tender dashboard stats:', error);
+        return {
+            to_submit: 0,
+            submitted: 0,
+            won: 0,
+            lost: 0,
+            disqualified: 0,
+            disqualified_list: [],
+            tenders_by_stage: [],
+            tenders_by_portal: [],
+            charts: defaultCharts,
+        };
+    }
+}
+
 export interface TelecallingDashboardStats {
     all_leads: number;
     average_followup: number;

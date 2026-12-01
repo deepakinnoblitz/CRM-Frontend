@@ -513,13 +513,33 @@ export const technicalSalesNavData: NavItem[] = crmAndSalesNavData
   });
 
 
+// ----------------------  Tender Department NavBar ---------------------------------------------------
+export const tenderNavData: NavItem[] = [
+  {
+    title: 'Dashboard',
+    path: '/',
+    icon: <IoHomeOutline size={18} />,
+  },
+  {
+    title: 'Tender Register',
+    path: '/tenders',
+    icon: <HiOutlineDocumentText size={18} />,
+  },
+  {
+    title: 'Tender Sources',
+    path: '/tender-sources',
+    icon: <IoMdFolderOpen size={18} />,
+  },
+];
+
+
 // Helper function to check if user has any valid role
 export function hasValidRole(roles: string[] = []): boolean {
   if (roles.includes('Administrator')) {
     return true;
   }
 
-  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales'];
+  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales', 'Tender Department'];
   const hasValid = roles.some((role) => {
     const matches = validRolePatterns.includes(role);
     return matches;
@@ -713,6 +733,11 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
 
     if (hasRole('Technical Sales')) {
       addItems(technicalSalesNavData);
+      hasCustomRole = true;
+    }
+
+    if (hasRole('Tender Department')) {
+      addItems(tenderNavData);
       hasCustomRole = true;
     }
   }
