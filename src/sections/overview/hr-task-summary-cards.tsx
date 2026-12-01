@@ -172,7 +172,7 @@ function RoleViewSwitcher({ value, onChange }: { value: 'Self' | 'Manager'; onCh
 export function HRTaskSummaryCards({ employeeFilter }: { employeeFilter?: string }) {
     const theme = useTheme();
     const { user } = useAuth();
-    const isTaskManager = user?.roles?.includes('Task Manager');
+    const isTaskManager = user?.roles?.includes('Project Manager');
     const [viewMode, setViewMode] = useState<'Self' | 'Manager'>('Self');
 
     const [stats, setStats] = useState({ total: 0, open: 0, reopen: 0, in_progress: 0, completed: 0, on_hold: 0 });

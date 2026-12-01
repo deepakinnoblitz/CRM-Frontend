@@ -42,6 +42,7 @@ const TABLE_HEAD = [
     { id: 'sno', label: 'S.No', align: 'center', width: 60 },
     { id: 'title', label: 'Title', width: 280 },
     { id: 'project', label: 'Project', width: 140 },
+    { id: 'weightage', label: 'Weightage', width: 100 },
     { id: 'priority', label: 'Priority', width: 120 },
     { id: 'status', label: 'Status', width: 120 },
     { id: 'due_date', label: 'Due Date', width: 120 },
@@ -185,10 +186,15 @@ export default function TaskListView({
     const isEmpty = !tasks.length && !loading;
 
     const { user } = useAuth();
+    const isManager =
+        user?.roles?.includes('Project Manager') ||
+        user?.roles?.includes('HR') ||
+        user?.roles?.includes('Administrator') ||
+        user?.roles?.includes('System Manager');
     const actionPerms = user?.permissions?.actions?.task_manager || user?.permissions?.actions?.tasks;
     const hasCustomPerms = user?.permissions?.custom_permissions_assigned && !!actionPerms;
-    const displayEdit = hasCustomPerms && actionPerms ? !!actionPerms?.edit : true;
-    const displayDelete = hasCustomPerms && actionPerms ? !!actionPerms?.delete : true;
+    const displayEdit = isManager && (hasCustomPerms && actionPerms ? !!actionPerms?.edit : true);
+    const displayDelete = isManager && (hasCustomPerms && actionPerms ? !!actionPerms?.delete : true);
 
     return (
         <>
@@ -286,7 +292,14 @@ export default function TaskListView({
                                                 {/* Project */}
                                                 <TableCell sx={{ minWidth: 120 }}>
                                                     <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem' }} noWrap>
-                                                        {task.project || '—'}
+                                                        {options.projects.find((p) => p.name === task.project)?.project || task.project || '—'}
+                                                    </Typography>
+                                                </TableCell>
+
+                                                {/* Weightage */}
+                                                <TableCell sx={{ width: 100 }}>
+                                                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: '0.8rem', fontWeight: 600 }} noWrap>
+                                                        {task.weightage !== undefined && task.weightage !== null && task.weightage > 0 ? `${task.weightage}%` : '—'}
                                                     </Typography>
                                                 </TableCell>
 

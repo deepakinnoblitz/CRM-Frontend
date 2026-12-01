@@ -66,6 +66,10 @@ export const TenderCreatePage = lazy(() => import('src/pages/tender/new'));
 export const TenderEditPage = lazy(() => import('src/pages/tender/edit'));
 export const TenderDetailsPage = lazy(() => import('src/pages/tender/details'));
 export const TenderSourcePage = lazy(() => import('src/pages/tender-sources'));
+export const ProjectManagementListPage = lazy(() => import('src/pages/project-management/list'));
+export const ProjectManagementCreatePage = lazy(() => import('src/pages/project-management/new'));
+export const ProjectManagementEditPage = lazy(() => import('src/pages/project-management/edit'));
+export const ProjectManagementDetailsPage = lazy(() => import('src/pages/project-management/details'));
 
 export const RolePermissionListPage = lazy(() => import('src/pages/role-permissions/list'));
 export const RolePermissionCreatePage = lazy(() => import('src/pages/role-permissions/new'));
@@ -331,6 +335,15 @@ export const routesSection: RouteObject[] = [
         ],
       },
       { path: 'tender-sources', element: <TenderSourcePage /> },
+      {
+        path: 'projects',
+        children: [
+          { index: true, element: <ProjectManagementListPage /> },
+          { path: 'new', element: <ProjectManagementCreatePage /> },
+          { path: ':id/edit', element: <ProjectManagementEditPage /> },
+          { path: ':id/view', element: <ProjectManagementDetailsPage /> },
+        ],
+      },
       {
         path: 'role-permissions',
         children: [

@@ -1,3 +1,6 @@
+import type {
+    TaskManager} from 'src/api/task-manager';
+
 import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
@@ -22,13 +25,13 @@ import TimelineItem, { timelineItemClasses } from '@mui/lab/TimelineItem';
 import { fDate, fDateTime } from 'src/utils/format-time';
 
 import {
-    TaskManager,
-    acceptTaskManager,
+    fetchProjects,
+    getTaskManager,
     closeTaskManager,
+    acceptTaskManager,
     reopenTaskManager,
-    putOnHoldTaskManager,
     resumeTaskManager,
-    getTaskManager
+    putOnHoldTaskManager
 } from 'src/api/task-manager';
 
 import { Iconify } from 'src/components/iconify';
@@ -106,6 +109,7 @@ export default function TaskDetailsDialog({ task: initialTask, open, onClose, on
     const { user } = useAuth();
     const [loading, setLoading] = useState(false);
     const [task, setTask] = useState<TaskManager | null>(null);
+    const [projectDisplayName, setProjectDisplayName] = useState<string>('');
     const [closeTaskOpen, setCloseTaskOpen] = useState(false);
     const [reopenTaskOpen, setReopenTaskOpen] = useState(false);
     const [onHoldOpen, setOnHoldOpen] = useState(false);
@@ -115,11 +119,20 @@ export default function TaskDetailsDialog({ task: initialTask, open, onClose, on
     useEffect(() => {
         if (open && initialTask?.name) {
             setTask(initialTask); // Show basic info immediately
+            setProjectDisplayName(initialTask.project || '');
             getTaskManager(initialTask.name).then(fullTask => {
                 setTask((prev) => ({ ...prev, ...fullTask, assignees: prev?.assignees || fullTask.assignees }));
             }).catch(err => {
                 console.error("Failed to fetch full task details", err);
             });
+            if (initialTask.project) {
+                fetchProjects()
+                    .then((projs) => {
+                        const found = projs.find((p) => p.name === initialTask.project);
+                        if (found?.project_name) setProjectDisplayName(found.project_name);
+                    })
+                    .catch(console.error);
+            }
         }
     }, [open, initialTask]);
 
@@ -297,7 +310,7 @@ export default function TaskDetailsDialog({ task: initialTask, open, onClose, on
                             {/* Info rows — Custom grid */}
                             <Stack spacing={2.5}>
                                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 2, py: 1 }}>
-                                    <InfoRow icon="solar:folder-favourite-bookmark-bold" iconColor="#6366f1" label="Project" value={task.project || 'N/A'} />
+                                    <InfoRow icon="solar:folder-favourite-bookmark-bold" iconColor="#6366f1" label="Project" value={projectDisplayName || task.project || 'N/A'} />
                                     <InfoRow icon="solar:buildings-bold" iconColor="#8b5cf6" label="Department" value={task.department || 'N/A'} />
                                     <InfoRow icon="solar:calendar-date-bold" iconColor="#f97316" label="Due Date"
                                         value={
@@ -311,11 +324,19 @@ export default function TaskDetailsDialog({ task: initialTask, open, onClose, on
                                 </Box>
 
                                 <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(3, 1fr)' }, gap: 2, py: 1 }}>
+                                    {task.start_date && (
+                                        <InfoRow icon="solar:calendar-mark-bold" iconColor="#3b82f6" label="Start Date" value={fDate(task.start_date)} />
+                                    )}
+
                                     {task.creation && (
                                         <InfoRow icon="solar:clock-circle-bold" iconColor="#14b8a6" label="Created On" value={fDateTime(task.creation)} />
                                     )}
 
                                     <InfoRow icon="solar:user-bold" iconColor="#0ea5e9" label="Created By" value={task.owner || 'N/A'} />
+
+                                    {task.weightage !== undefined && task.weightage !== null && task.weightage > 0 && (
+                                        <InfoRow icon="solar:pie-chart-2-bold" iconColor="#ec4899" label="Weightage" value={`${task.weightage}%`} />
+                                    )}
 
                                 </Box>
                             </Stack>
@@ -567,7 +588,7 @@ export default function TaskDetailsDialog({ task: initialTask, open, onClose, on
 
                         {/* Reopen — visible to Task Manager role only */}
                         {(() => {
-                            const isTaskManager = user?.roles?.includes('Task Manager') || user?.roles?.includes('HR') || user?.roles?.includes('Administrator');
+                            const isTaskManager = user?.roles?.includes('Project Manager') || user?.roles?.includes('HR') || user?.roles?.includes('Administrator');
 
                             return task.status === 'Completed' && isTaskManager && displayEdit && (
                                 <Button
@@ -587,28 +608,36 @@ export default function TaskDetailsDialog({ task: initialTask, open, onClose, on
 
                     <Stack direction="row" spacing={1} alignItems="center">
                         {(() => {
-                            const isTaskManager = user?.roles?.includes('Task Manager') || user?.roles?.includes('HR') || user?.roles?.includes('Administrator');
-                            return isTaskManager && displayEdit && (
-                                <Button
-                                    variant="contained"
-                                    startIcon={<Iconify icon="solar:pen-bold" />}
-                                    onClick={onEdit}
-                                    sx={{ borderRadius: 1.5, fontWeight: 800, bgcolor: '#08a3cd', color: 'common.white', '&:hover': { bgcolor: '#068fb3' } }}
-                                >
-                                    Edit
-                                </Button>
+                            const isTaskManager =
+                                user?.roles?.includes('Project Manager') ||
+                                user?.roles?.includes('HR') ||
+                                user?.roles?.includes('Administrator') ||
+                                user?.roles?.includes('System Manager');
+                            return (
+                                <>
+                                    {isTaskManager && displayEdit && (
+                                        <Button
+                                            variant="contained"
+                                            startIcon={<Iconify icon="solar:pen-bold" />}
+                                            onClick={onEdit}
+                                            sx={{ borderRadius: 1.5, fontWeight: 800, bgcolor: '#08a3cd', color: 'common.white', '&:hover': { bgcolor: '#068fb3' } }}
+                                        >
+                                            Edit
+                                        </Button>
+                                    )}
+                                    {isTaskManager && displayDelete && (
+                                        <Button
+                                            variant="outlined"
+                                            color="error"
+                                            onClick={onDelete}
+                                            sx={{ borderRadius: 1.5, minWidth: 48 }}
+                                        >
+                                            <Iconify icon="solar:trash-bin-trash-bold" />
+                                        </Button>
+                                    )}
+                                </>
                             );
                         })()}
-                        {displayDelete && (
-                            <Button
-                                variant="outlined"
-                                color="error"
-                                onClick={onDelete}
-                                sx={{ borderRadius: 1.5, minWidth: 48 }}
-                            >
-                                <Iconify icon="solar:trash-bin-trash-bold" />
-                            </Button>
-                        )}
                     </Stack>
                 </DialogActions>
             </Dialog>

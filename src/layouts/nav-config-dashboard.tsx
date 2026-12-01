@@ -49,9 +49,13 @@ export const hrNavData = [
     icon: <IoHomeOutline size={18} />,
   },
   {
-    title: 'Task Manager',
-    path: '/task-manager?view=all',
+    title: 'Project Manager',
+    path: '/projects',
     icon: <FaTasks size={18} />,
+    children: [
+      { title: 'Project', path: '/projects' },
+      { title: 'Task List', path: '/task-manager?view=all' },
+    ],
   },
   {
     title: 'Employee Records',
@@ -539,7 +543,7 @@ export function hasValidRole(roles: string[] = []): boolean {
     return true;
   }
 
-  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales', 'Tender Department'];
+  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales', 'Tender Department', 'Project Manager'];
   const hasValid = roles.some((role) => {
     const matches = validRolePatterns.includes(role);
     return matches;
@@ -579,6 +583,7 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
         if (lower === 'daily log' || lower === 'my daily log') return 'daily_log';
         if (lower === 'wfh attendance' || lower === 'my wfh attendance') return 'wfh_attendance';
         if (lower === 'sales target entry') return 'sales_target_entry';
+        if (lower === 'project manager' || lower === 'task list') return 'task_manager';
         if (lower === 'calendar') return 'events';
         return lower.replace(/\s+/g, '_');
       };
@@ -686,9 +691,9 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
 
   if (view === 'HR' && hasHR) {
     let filteredHrNav = hrNavData;
-    if (!hasRole('Task Manager')) {
+    if (!hasRole('Project Manager')) {
       filteredHrNav = hrNavData.filter(
-        (item) => item.title !== 'Task Manager' && item.title !== 'Employee Evaluation'
+        (item) => item.title !== 'Project Manager' && item.title !== 'Employee Evaluation'
       );
     }
     addItems(filteredHrNav);
@@ -700,9 +705,9 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     // Default logic (merged or first available)
     if (hasHR) {
       let filteredHrNav = hrNavData;
-      if (!hasRole('Task Manager')) {
+      if (!hasRole('Project Manager')) {
         filteredHrNav = hrNavData.filter(
-          (item) => item.title !== 'Task Manager' && item.title !== 'Employee Evaluation'
+          (item) => item.title !== 'Project Manager' && item.title !== 'Employee Evaluation'
         );
       }
       addItems(filteredHrNav);
@@ -711,10 +716,10 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
 
     if (hasRole('Employee')) {
       const processedEmployeeNav = [...employeeNavData];
-      if (hasRole('Task Manager')) {
-        const taskManagerItem = hrNavData.find((item) => item.title === 'Task Manager');
-        if (taskManagerItem) {
-          processedEmployeeNav.splice(1, 0, taskManagerItem);
+      if (hasRole('Project Manager')) {
+        const projectManagerItem = hrNavData.find((item) => item.title === 'Project Manager');
+        if (projectManagerItem) {
+          processedEmployeeNav.splice(1, 0, projectManagerItem);
         }
       }
       addItems(processedEmployeeNav);
@@ -739,6 +744,14 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     if (hasRole('Tender Department')) {
       addItems(tenderNavData);
       hasCustomRole = true;
+    }
+
+    if (hasRole('Project Manager')) {
+      const projectManagerItem = hrNavData.find((item) => item.title === 'Project Manager');
+      if (projectManagerItem) {
+        addItems([projectManagerItem]);
+        hasCustomRole = true;
+      }
     }
   }
 
