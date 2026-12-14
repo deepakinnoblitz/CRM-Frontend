@@ -6,21 +6,19 @@ import { HiOutlineDocumentText } from "react-icons/hi2";
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
+    fetchMonthHolidays,
     fetchAttendanceStats,
-    fetchUpcomingRenewals,
     fetchHRDashboardData,
-    fetchMissingAttendanceChartData,
+    fetchUpcomingRenewals,
     fetchWeeklyPresentChartData,
-    fetchWeeklyPresentAbsentChartData,
-    fetchMonthHolidays
+    fetchMissingAttendanceChartData,
+    fetchWeeklyPresentAbsentChartData
 } from 'src/api/dashboard';
 
 import { Loader } from 'src/components/loader';
-import { Iconify } from 'src/components/iconify';
 
 import { useAuth } from 'src/auth/auth-context';
 
@@ -29,9 +27,6 @@ import { HRAnnouncements } from '../hr-announcements';
 import { HRSummaryWidget } from '../hr-summary-widget';
 import { HRDashboardTable } from '../hr-dashboard-table';
 import { DashboardEomCard } from '../dashboard-eom-card';
-import { WeeklyPresentChart } from '../weekly-present-chart';
-import { HRTaskSummaryCards } from '../hr-task-summary-cards';
-import { MissingAttendanceChart } from '../missing-attendance-chart';
 import { WeeklyPresentAbsentChart } from '../weekly-present-absent-chart';
 
 // ----------------------------------------------------------------------
@@ -178,13 +173,6 @@ export function HRDashboardView() {
                     />
                 </Grid>
 
-                {/* Task Dashboard for CRM/Sales Roles */}
-                {hasCrmOrSalesRole && (
-                    <Grid size={{ xs: 12 }}>
-                        <HRTaskSummaryCards />
-                    </Grid>
-                )}
-
                 {/* Summary Widgets */}
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <HRSummaryWidget
@@ -252,13 +240,6 @@ export function HRDashboardView() {
                         data={data.weekly_present_chart}
                     />
                 </Grid> */}
-
-                {/* Task Dashboard for HR Only Role */}
-                {isHrOnlyWithTaskAccess && (
-                    <Grid size={{ xs: 12 }}>
-                        <HRTaskSummaryCards />
-                    </Grid>
-                )}
 
 
                 {/* Today's Leaves */}

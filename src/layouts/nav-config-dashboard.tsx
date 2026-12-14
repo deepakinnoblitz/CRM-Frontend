@@ -49,7 +49,7 @@ export const hrNavData = [
     icon: <IoHomeOutline size={18} />,
   },
   {
-    title: 'Project Manager',
+    title: 'Project Management',
     path: '/projects',
     icon: <FaTasks size={18} />,
     children: [
@@ -583,7 +583,7 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
         if (lower === 'daily log' || lower === 'my daily log') return 'daily_log';
         if (lower === 'wfh attendance' || lower === 'my wfh attendance') return 'wfh_attendance';
         if (lower === 'sales target entry') return 'sales_target_entry';
-        if (lower === 'project manager' || lower === 'task list') return 'task_manager';
+        if (lower === 'project management' || lower === 'project manager' || lower === 'task list') return 'task_manager';
         if (lower === 'calendar') return 'events';
         return lower.replace(/\s+/g, '_');
       };
@@ -693,7 +693,7 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     let filteredHrNav = hrNavData;
     if (!hasRole('Project Manager')) {
       filteredHrNav = hrNavData.filter(
-        (item) => item.title !== 'Project Manager' && item.title !== 'Employee Evaluation'
+        (item) => item.title !== 'Project Management' && item.title !== 'Employee Evaluation'
       );
     }
     addItems(filteredHrNav);
@@ -707,7 +707,7 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
       let filteredHrNav = hrNavData;
       if (!hasRole('Project Manager')) {
         filteredHrNav = hrNavData.filter(
-          (item) => item.title !== 'Project Manager' && item.title !== 'Employee Evaluation'
+          (item) => item.title !== 'Project Management' && item.title !== 'Employee Evaluation'
         );
       }
       addItems(filteredHrNav);
@@ -717,7 +717,7 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     if (hasRole('Employee')) {
       const processedEmployeeNav = [...employeeNavData];
       if (hasRole('Project Manager')) {
-        const projectManagerItem = hrNavData.find((item) => item.title === 'Project Manager');
+        const projectManagerItem = hrNavData.find((item) => item.title === 'Project Management');
         if (projectManagerItem) {
           processedEmployeeNav.splice(1, 0, projectManagerItem);
         }

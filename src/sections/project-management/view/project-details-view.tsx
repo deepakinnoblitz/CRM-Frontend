@@ -130,66 +130,6 @@ function DetailItem({
   );
 }
 
-function SummaryCard({
-  title,
-  value,
-  iconSrc,
-  color,
-}: {
-  title: string;
-  value: string;
-  iconSrc: string;
-  color: string;
-}) {
-  return (
-    <Card
-      sx={{
-        p: 2.5,
-        boxShadow: (t) => t.customShadows?.card,
-        position: 'relative',
-        backgroundColor: 'background.paper',
-        border: (t) => `1px solid ${alpha(t.palette.grey[500], 0.08)}`,
-        overflow: 'hidden',
-        '&:before': {
-          top: 0,
-          left: 0,
-          width: 1,
-          height: 1,
-          content: "''",
-          position: 'absolute',
-          zIndex: 1,
-          pointerEvents: 'none',
-          backgroundImage: `linear-gradient(135deg, ${alpha(color, 0.01)} 0%, ${alpha(color, 0.05)} 100%)`,
-        },
-      }}
-    >
-      <Stack direction="row" alignItems="center" spacing={2.5} sx={{ position: 'relative', zIndex: 2 }}>
-        <Box
-          component="img"
-          src={iconSrc}
-          alt={title}
-          sx={{
-            width: 54,
-            height: 54,
-            objectFit: 'contain',
-            borderRadius: 2,
-            mixBlendMode: 'multiply',
-            flexShrink: 0,
-          }}
-        />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="subtitle2" sx={{ mb: 0.25, color: 'text.secondary', fontWeight: 600 }}>
-            {title}
-          </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 800 }}>
-            {value}
-          </Typography>
-        </Box>
-      </Stack>
-    </Card>
-  );
-}
-
 export function ProjectDetailsView() {
   const { id } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -266,7 +206,13 @@ export function ProjectDetailsView() {
   });
 
   const totalWeightage = projectTasks.reduce((sum, t) => sum + (Number(t.weightage) || 0), 0);
-  const completedCount = projectTasks.filter((t) => t.status === 'Completed').length;
+  const completedTasks = projectTasks.filter(
+    (t) => t.status === 'Completed' || (t.status as string) === 'Closed'
+  );
+  const completedCount = completedTasks.length;
+  const completedWeightage = completedTasks.reduce((sum, t) => sum + (Number(t.weightage) || 0), 0);
+  const remainingAllocation = Math.max(0, 100 - totalWeightage);
+  const completedBarWidth = Math.min(100, Math.max(0, completedWeightage));
 
   const handleOpenAddTask = () => {
     if (!project) return;
@@ -501,35 +447,420 @@ export function ProjectDetailsView() {
             </Box>
 
             <Box sx={{ flexGrow: 1, p: 4, bgcolor: 'background.paper', overflow: 'auto' }}>
-              {/* Summary KPI Cards — Only for All Tasks */}
+              {/* Project Status Progress Bar — Only for All Tasks */}
               {currentTab === 'all' && (
-                <Box
+                <Card
                   sx={{
-                    display: 'grid',
-                    gap: 2.5,
-                    mb: 3.5,
-                    gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(3, 1fr)' },
+                    p: 2.5,
+                    mb: 3,
+                    borderRadius: 3,
+                    background: 'linear-gradient(135deg, #ffffff 0%, #f4f9ff 100%)',
+                    boxShadow: '0 8px 28px rgba(15, 23, 42, 0.06)',
+                    border: `1px solid ${alpha('#1976d2', 0.1)}`,
                   }}
                 >
-                  <SummaryCard
-                    title="Total Tasks"
-                    value={String(projectTasks.length)}
-                    iconSrc="/assets/icons/glass/total-tasks.png"
-                    color={theme.palette.primary.main}
-                  />
-                  <SummaryCard
-                    title="Total Weightage"
-                    value={`${totalWeightage}%`}
-                    iconSrc="/assets/icons/glass/total-weightage.png"
-                    color={theme.palette.info.main}
-                  />
-                  <SummaryCard
-                    title="Completed"
-                    value={`${completedCount} / ${projectTasks.length}`}
-                    iconSrc="/assets/icons/glass/completed-tasks.png"
-                    color={theme.palette.success.main}
-                  />
-                </Box>
+                  {/* Header Row */}
+                  <Stack
+                    direction={{ xs: 'column', md: 'row' }}
+                    alignItems={{ xs: 'flex-start', md: 'center' }}
+                    justifyContent="space-between"
+                    spacing={2}
+                    sx={{ mb: 2 }}
+                  >
+                    <Stack direction="row" alignItems="center" spacing={2}>
+                      <Box
+                        component="img"
+                        src="/assets/icons/glass/project-completion.png"
+                        alt="Project Completion"
+                        sx={{
+                          width: 84,
+                          height: 68,
+                          objectFit: 'contain',
+                          mixBlendMode: 'multiply',
+                          flexShrink: 0,
+                        }}
+                      />
+
+                      <Box>
+                        <Stack direction="row" alignItems="center" spacing={1.25} flexWrap="wrap">
+                          <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.primary' }}>
+                            Project Completion
+                          </Typography>
+                          <Box
+                            sx={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 0.75,
+                              px: 1.4,
+                              py: 0.45,
+                              borderRadius: 10,
+                              bgcolor:
+                                completedBarWidth >= 100
+                                  ? alpha('#02c281', 0.14)
+                                  : totalWeightage > 0
+                                    ? alpha('#1976d2', 0.12)
+                                    : alpha(theme.palette.grey[500], 0.14),
+                              color:
+                                completedBarWidth >= 100
+                                  ? '#059669'
+                                  : totalWeightage > 0
+                                    ? '#1565c0'
+                                    : 'text.secondary',
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 7,
+                                height: 7,
+                                borderRadius: '50%',
+                                bgcolor: 'currentColor',
+                              }}
+                            />
+                            <Typography variant="caption" sx={{ fontWeight: 800, fontSize: '0.72rem', letterSpacing: 0.4 }}>
+                              {completedBarWidth >= 100
+                                ? 'COMPLETED'
+                                : totalWeightage > 0
+                                  ? 'IN PROGRESS'
+                                  : 'NOT STARTED'}
+                            </Typography>
+                          </Box>
+                        </Stack>
+                        <Typography variant="body2" sx={{ color: 'text.secondary', mt: 0.4 }}>
+                          Overall project progress and task allocation
+                        </Typography>
+                      </Box>
+                    </Stack>
+
+                    {/* Right Blue Gradient Donut Banner */}
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={2}
+                      sx={{
+                        px: 2.5,
+                        py: 1.35,
+                        borderRadius: 2.5,
+                        background:
+                          completedBarWidth >= 100
+                            ? 'linear-gradient(135deg, #10b981 0%, #047857 100%)'
+                            : 'linear-gradient(135deg, #1e90ff 0%, #0b4db8 100%)',
+                        boxShadow:
+                          completedBarWidth >= 100
+                            ? '0 8px 20px rgba(16, 185, 129, 0.28)'
+                            : '0 8px 20px rgba(25, 118, 210, 0.28)',
+                        color: '#ffffff',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Box sx={{ position: 'relative', display: 'inline-flex', width: 54, height: 54 }}>
+                        <CircularProgress
+                          variant="determinate"
+                          value={100}
+                          size={54}
+                          thickness={4.5}
+                          sx={{
+                            color: 'rgba(255, 255, 255, 0.24)',
+                            position: 'absolute',
+                            left: 0,
+                          }}
+                        />
+                        <CircularProgress
+                          variant="determinate"
+                          value={completedBarWidth}
+                          size={54}
+                          thickness={4.5}
+                          sx={{
+                            color: '#ffffff',
+                            '& .MuiCircularProgress-circle': {
+                              strokeLinecap: 'round',
+                            },
+                          }}
+                        />
+                        <Box
+                          sx={{
+                            inset: 0,
+                            position: 'absolute',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                          }}
+                        >
+                          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#ffffff' }}>
+                            {completedWeightage}%
+                          </Typography>
+                        </Box>
+                      </Box>
+
+                      <Box sx={{ height: 34, width: '1px', bgcolor: 'rgba(255, 255, 255, 0.24)' }} />
+
+                      <Box>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#ffffff', lineHeight: 1.2 }}>
+                          Overall Completion
+                        </Typography>
+                        <Typography variant="caption" sx={{ color: 'rgba(255, 255, 255, 0.88)', fontWeight: 500 }}>
+                          {completedBarWidth >= 100
+                            ? 'All tasks done! 🎉'
+                            : completedWeightage > 0
+                              ? 'Keep going! 🎯'
+                              : 'Ready to start! 🚀'}
+                        </Typography>
+                      </Box>
+                    </Stack>
+                  </Stack>
+
+                  {/* Progress Bar Row (Completed Only) */}
+                  <Stack direction="row" alignItems="center" spacing={2} sx={{ mb: 2.25 }}>
+                    <Tooltip title={`Completed: ${completedWeightage}%`}>
+                      <Box
+                        sx={{
+                          flex: 1,
+                          height: 18,
+                          borderRadius: 9,
+                          bgcolor: '#e8eef7',
+                          overflow: 'hidden',
+                          position: 'relative',
+                          display: 'flex',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <Box
+                          sx={{
+                            width: `${completedBarWidth}%`,
+                            height: '100%',
+                            borderRadius: 9,
+                            background:
+                              completedBarWidth >= 100
+                                ? 'linear-gradient(90deg, #10b981 0%, #34d399 100%)'
+                                : 'linear-gradient(90deg, #0072ff 0%, #00c6ff 100%)',
+                            transition: 'width 0.4s ease',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'flex-end',
+                            pr: completedBarWidth >= 8 ? 1 : 0,
+                          }}
+                        >
+                          {completedBarWidth >= 8 && (
+                            <Typography
+                              variant="caption"
+                              sx={{
+                                color: '#ffffff',
+                                fontWeight: 800,
+                                fontSize: '0.68rem',
+                                lineHeight: 1,
+                              }}
+                            >
+                              {completedWeightage}%
+                            </Typography>
+                          )}
+                        </Box>
+                        {completedBarWidth < 8 && (
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              ml: 1,
+                              color: 'text.secondary',
+                              fontWeight: 700,
+                              fontSize: '0.68rem',
+                              lineHeight: 1,
+                            }}
+                          >
+                            {completedWeightage}%
+                          </Typography>
+                        )}
+                      </Box>
+                    </Tooltip>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: 'text.primary', fontWeight: 700, whiteSpace: 'nowrap' }}
+                    >
+                      {completedCount} of {projectTasks.length} {projectTasks.length === 1 ? 'Task' : 'Tasks'}
+                    </Typography>
+                  </Stack>
+
+                  {/* 3 Pastel-Curved Mini Stat Cards */}
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gap: 2,
+                      gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' },
+                    }}
+                  >
+                    {/* Completed */}
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={1.75}
+                      sx={{
+                        px: 2.25,
+                        py: 1.5,
+                        borderRadius: 2,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        background: 'linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%)',
+                        border: '1px solid rgba(16, 185, 129, 0.14)',
+                        '&::after': {
+                          content: '""',
+                          position: 'absolute',
+                          right: -18,
+                          bottom: -24,
+                          width: 90,
+                          height: 90,
+                          borderRadius: '50%',
+                          bgcolor: 'rgba(16, 185, 129, 0.14)',
+                          pointerEvents: 'none',
+                        },
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: '50%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          bgcolor: '#10b981',
+                          color: '#ffffff',
+                          boxShadow: '0 4px 12px rgba(16, 185, 129, 0.3)',
+                          flexShrink: 0,
+                          zIndex: 1,
+                        }}
+                      >
+                        <Iconify icon="solar:check-circle-bold" width={22} />
+                      </Box>
+                      <Box sx={{ minWidth: 0, zIndex: 1 }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, display: 'block' }}>
+                          Completed
+                        </Typography>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                          <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                            {completedWeightage}%
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: 'text.disabled' }}>|</Typography>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                            {completedCount} {completedCount === 1 ? 'Task' : 'Tasks'}
+                          </Typography>
+                        </Stack>
+                      </Box>
+                    </Stack>
+
+                    {/* Allocated */}
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={1.75}
+                      sx={{
+                        px: 2.25,
+                        py: 1.5,
+                        borderRadius: 2,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        background: 'linear-gradient(135deg, #f0f7ff 0%, #dbeafe 100%)',
+                        border: '1px solid rgba(37, 99, 235, 0.14)',
+                        '&::after': {
+                          content: '""',
+                          position: 'absolute',
+                          right: -18,
+                          bottom: -24,
+                          width: 90,
+                          height: 90,
+                          borderRadius: '50%',
+                          bgcolor: 'rgba(37, 99, 235, 0.12)',
+                          pointerEvents: 'none',
+                        },
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: '50%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          bgcolor: alpha('#2563eb', 0.14),
+                          color: '#2563eb',
+                          flexShrink: 0,
+                          zIndex: 1,
+                        }}
+                      >
+                        <Iconify icon={"solar:pie-chart-2-bold" as any} width={22} />
+                      </Box>
+                      <Box sx={{ minWidth: 0, zIndex: 1 }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, display: 'block' }}>
+                          Allocated
+                        </Typography>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                          <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                            {totalWeightage}%
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: 'text.disabled' }}>|</Typography>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                            Weightage
+                          </Typography>
+                        </Stack>
+                      </Box>
+                    </Stack>
+
+                    {/* Remaining */}
+                    <Stack
+                      direction="row"
+                      alignItems="center"
+                      spacing={1.75}
+                      sx={{
+                        px: 2.25,
+                        py: 1.5,
+                        borderRadius: 2,
+                        position: 'relative',
+                        overflow: 'hidden',
+                        background: 'linear-gradient(135deg, #faf5ff 0%, #ede9fe 100%)',
+                        border: '1px solid rgba(124, 58, 237, 0.14)',
+                        '&::after': {
+                          content: '""',
+                          position: 'absolute',
+                          right: -18,
+                          bottom: -24,
+                          width: 90,
+                          height: 90,
+                          borderRadius: '50%',
+                          bgcolor: 'rgba(124, 58, 237, 0.14)',
+                          pointerEvents: 'none',
+                        },
+                      }}
+                    >
+                      <Box
+                        sx={{
+                          width: 40,
+                          height: 40,
+                          borderRadius: '50%',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          bgcolor: alpha('#7c3aed', 0.14),
+                          color: '#7c3aed',
+                          flexShrink: 0,
+                          zIndex: 1,
+                        }}
+                      >
+                        <Iconify icon={"solar:history-bold" as any} width={22} />
+                      </Box>
+                      <Box sx={{ minWidth: 0, zIndex: 1 }}>
+                        <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700, display: 'block' }}>
+                          Remaining
+                        </Typography>
+                        <Stack direction="row" alignItems="center" spacing={1}>
+                          <Typography variant="h6" sx={{ fontWeight: 800 }}>
+                            {remainingAllocation}%
+                          </Typography>
+                          <Typography variant="caption" sx={{ color: 'text.disabled' }}>|</Typography>
+                          <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 600 }}>
+                            Weightage
+                          </Typography>
+                        </Stack>
+                      </Box>
+                    </Stack>
+                  </Box>
+                </Card>
               )}
 
               {/* Tasks Table */}

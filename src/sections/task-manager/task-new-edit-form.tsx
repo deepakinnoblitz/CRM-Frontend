@@ -1,6 +1,3 @@
-import type {
-    TaskManager} from 'src/api/task-manager';
-
 import dayjs from 'dayjs';
 import { useState, useEffect } from 'react';
 
@@ -36,8 +33,10 @@ import {
     createProject,
     fetchDepartments,
     createDepartment,
+    type TaskManager,
     createTaskManager,
     updateTaskManager,
+    fetchTaskManagerList,
     fetchAllActiveEmployees
 } from 'src/api/task-manager';
 
@@ -96,6 +95,7 @@ export function TaskNewEditForm({ open, onClose, currentTask, initialValues, loc
     const [departments, setDepartments] = useState<any[]>([]);
     const [employees, setEmployees] = useState<any[]>([]);
     const [users, setUsers] = useState<any[]>([]);
+    const [otherTasksWeightage, setOtherTasksWeightage] = useState(0);
     const [estimatedTimeStr, setEstimatedTimeStr] = useState('');
 
     // Create Project state
@@ -131,6 +131,23 @@ export function TaskNewEditForm({ open, onClose, currentTask, initialValues, loc
             setEstimatedTimeStr('');
         }
     }, [currentTask, open, initialValues]);
+
+    useEffect(() => {
+        if (open && taskData.project) {
+            fetchTaskManagerList([['Task Manager', 'project', '=', taskData.project]])
+                .then((list) => {
+                    const otherSum = list
+                        .filter((t) => t.name !== currentTask?.name)
+                        .reduce((sum, t) => sum + (Number(t.weightage) || 0), 0);
+                    setOtherTasksWeightage(otherSum);
+                })
+                .catch(() => setOtherTasksWeightage(0));
+        } else {
+            setOtherTasksWeightage(0);
+        }
+    }, [open, taskData.project, currentTask?.name]);
+
+    const remainingWeightage = Math.max(0, 100 - otherTasksWeightage);
 
     const fetchEmployeesFromDept = async (dept: string) => {
         if (!dept) {
@@ -193,8 +210,14 @@ export function TaskNewEditForm({ open, onClose, currentTask, initialValues, loc
         if (!taskData.start_date) newErrors.start_date = 'Start Date is required';
         if (!taskData.due_date) {
             newErrors.due_date = 'Due Date is required';
-        } else if (dayjs(taskData.due_date).isBefore(dayjs().startOf('day'))) {
+        } else if (!currentTask && dayjs(taskData.due_date).isBefore(dayjs().startOf('day'))) {
             newErrors.due_date = 'Due Date cannot be in the past';
+        }
+        const weight = Number(taskData.weightage) || 0;
+        if (weight < 0 || weight > 100) {
+            newErrors.weightage = 'Weightage must be between 0% and 100%';
+        } else if (taskData.project && otherTasksWeightage + weight > 100) {
+            newErrors.weightage = `Exceeds 100% limit (Remaining: ${remainingWeightage}%)`;
         }
         if (taskData.recurring_task && !taskData.recurring_frequency) newErrors.recurring_frequency = 'Frequency is required for recurring tasks';
         
@@ -395,10 +418,18 @@ export function TaskNewEditForm({ open, onClose, currentTask, initialValues, loc
                                     type="number"
                                     label="Weightage (%)"
                                     placeholder="0"
+                                    error={!!errors.weightage}
+                                    helperText={
+                                        errors.weightage ||
+                                        (taskData.project
+                                            ? `Allocated: ${otherTasksWeightage}% • Remaining: ${remainingWeightage}%`
+                                            : undefined)
+                                    }
                                     value={taskData.weightage ?? ''}
                                     onChange={(e) => {
                                         const val = e.target.value === '' ? 0 : Number(e.target.value);
                                         setTaskData((prev) => ({ ...prev, weightage: val }));
+                                        if (errors.weightage) setErrors((prev) => ({ ...prev, weightage: '' }));
                                     }}
                                     inputProps={{ min: 0, max: 100, step: 0.5 }}
                                     InputLabelProps={{ shrink: true }}
@@ -655,12 +686,16 @@ export function TaskNewEditForm({ open, onClose, currentTask, initialValues, loc
                                 <DatePicker
                                     label="Due Date"
                                     format="DD-MM-YYYY"
-                                    minDate={dayjs()}
+                                    minDate={currentTask ? undefined : dayjs()}
                                     value={dayjs(taskData.due_date)}
                                     onChange={(newValue) => {
                                         const dateStr = newValue?.format('YYYY-MM-DD') || '';
                                         setTaskData({ ...taskData, due_date: dateStr });
-                                        if (errors.due_date && dateStr && !dayjs(dateStr).isBefore(dayjs().startOf('day'))) {
+                                        if (
+                                            errors.due_date &&
+                                            dateStr &&
+                                            (currentTask || !dayjs(dateStr).isBefore(dayjs().startOf('day')))
+                                        ) {
                                             setErrors(prev => ({ ...prev, due_date: '' }));
                                         }
                                     }}
