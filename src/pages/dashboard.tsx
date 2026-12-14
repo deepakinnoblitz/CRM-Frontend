@@ -1,6 +1,7 @@
 import { useDashboardView } from 'src/hooks/dashboard-view-context';
 
 import { CONFIG } from 'src/config-global';
+import { DashboardContent } from 'src/layouts/dashboard';
 
 import { HRDashboardView } from 'src/sections/overview/view/hr-dashboard-view';
 import { SalesDashboardView } from 'src/sections/overview/view/sales-dashboard-view';
@@ -10,6 +11,7 @@ import { CombinedDashboardView } from 'src/sections/overview/view/combined-dashb
 import { TelecallingDashboardView } from 'src/sections/overview/view/telecalling-dashboard-view';
 import { TechnicalSalesDashboardView } from 'src/sections/overview/view/technical-sales-dashboard-view';
 import { OverviewAnalyticsView as CRMDashboard } from 'src/sections/overview/view/overview-analytics-view';
+import { ProjectManagementDashboardSection } from 'src/sections/overview/project-management-dashboard-section';
 
 import { useAuth } from 'src/auth/auth-context';
 
@@ -27,6 +29,7 @@ export default function Page() {
   const isTelecalling = user?.roles?.some((role: string) => role.toLowerCase() === 'telecalling');
   const isTechnicalSales = user?.roles?.some((role: string) => role.toLowerCase() === 'technical sales');
   const isTenderDepartment = user?.roles?.some((role: string) => role.toLowerCase() === 'tender department');
+  const isProjectManager = user?.roles?.some((role: string) => role.toLowerCase() === 'project manager');
   const isAdmin = user?.roles?.some((role: string) => ['administrator', 'system manager'].includes(role.toLowerCase()));
 
   const hasMultipleRoles = (isHR && (isSales || isCRM || isSalesAndCRM)) || isAdmin;
@@ -51,8 +54,11 @@ export default function Page() {
     if (isTenderDepartment) return <TenderDashboardView />;
     if (isSales) return <SalesDashboardView />;
     if (isCRM) return <CRMDashboard />;
-    return <CRMDashboard />;
+    return null;
   };
+
+  const hasOtherDashboard =
+    isHR || isEmployee || isAdmin || isSalesAndCRM || isTechnicalSales || isTelecalling || isTenderDepartment || isSales || isCRM;
 
   return (
     <>
@@ -63,7 +69,13 @@ export default function Page() {
       />
       <meta name="keywords" content="Innoblitz" />
 
-      {renderDashboard()}
+      {hasOtherDashboard ? renderDashboard() : isProjectManager ? null : <CRMDashboard />}
+
+      {isProjectManager && (
+        <DashboardContent maxWidth="xl" sx={{ mt: hasOtherDashboard ? 0 : 3 }}>
+          <ProjectManagementDashboardSection />
+        </DashboardContent>
+      )}
     </>
   );
 }

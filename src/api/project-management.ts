@@ -15,9 +15,12 @@ export interface ProjectTaskRow {
   linked_task?: string;
 }
 
+export type ProjectStatus = 'Open' | 'Ongoing' | 'On Hold' | 'Completed' | 'Cancelled';
+
 export interface ProjectManagement {
   name: string;
   project_name: string;
+  status?: ProjectStatus;
   input_source?: '' | 'Sales Order' | 'Won Tender';
   sales_order?: string;
   won_tender?: string;
@@ -83,6 +86,7 @@ export async function fetchProjectManagements(
     fields: JSON.stringify([
       'name',
       'project_name',
+      'status',
       'input_source',
       'sales_order',
       'won_tender',

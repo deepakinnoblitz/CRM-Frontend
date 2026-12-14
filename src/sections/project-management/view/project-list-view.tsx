@@ -176,6 +176,7 @@ export function ProjectListView() {
                   <TableCell sx={{ fontWeight: 700 }}>Client Name</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Order Value</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>Delivery Due Date</TableCell>
+                  <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
                   <TableCell sx={{ fontWeight: 700 }}>BG / LD</TableCell>
                   <TableCell align="center" sx={{ fontWeight: 700 }} />
                 </TableRow>
@@ -239,6 +240,23 @@ export function ProjectListView() {
                           {row.order_value ? `₹${Number(row.order_value).toLocaleString()}` : '-'}
                         </TableCell>
                         <TableCell>{row.delivery_due_date ? fDate(row.delivery_due_date) : '-'}</TableCell>
+                        <TableCell>
+                          <Label
+                            color={
+                              row.status === 'Completed'
+                                ? 'success'
+                                : row.status === 'Ongoing'
+                                  ? 'info'
+                                  : row.status === 'On Hold'
+                                    ? 'warning'
+                                    : row.status === 'Cancelled'
+                                      ? 'error'
+                                      : 'default'
+                            }
+                          >
+                            {row.status || 'Ongoing'}
+                          </Label>
+                        </TableCell>
                         <TableCell>
                           <Stack direction="row" spacing={0.5}>
                             <Label color={row.bg_required === 'Yes' ? 'warning' : 'default'}>

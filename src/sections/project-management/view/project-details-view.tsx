@@ -300,9 +300,24 @@ export function ProjectDetailsView() {
                   <Typography variant="h5" sx={{ fontWeight: 800, color: 'text.primary', mb: 0.5 }}>
                     {project.project_name}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '14px' }}>
+                  <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600, fontSize: '14px', mb: 1 }}>
                     ID: {project.name}
                   </Typography>
+                  <Label
+                    color={
+                      project.status === 'Completed'
+                        ? 'success'
+                        : project.status === 'Ongoing'
+                          ? 'info'
+                          : project.status === 'On Hold'
+                            ? 'warning'
+                            : project.status === 'Cancelled'
+                              ? 'error'
+                              : 'default'
+                    }
+                  >
+                    {project.status || 'Ongoing'}
+                  </Label>
                 </Box>
 
                 <Divider sx={{ borderStyle: 'dashed' }} />

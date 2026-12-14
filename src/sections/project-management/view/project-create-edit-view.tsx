@@ -71,6 +71,7 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
   const [errors, setErrors] = useState<{ project_name?: string; client_name?: string }>({});
   const [formData, setFormData] = useState<Partial<ProjectManagement>>({
     project_name: '',
+    status: 'Ongoing',
     input_source: '',
     sales_order: '',
     won_tender: '',
@@ -260,7 +261,7 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             {/* Input Source */}
             <Grid container spacing={2.5} sx={{ mb: 3 }}>
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 5 }}>
                 <TextField
                   fullWidth
                   required
@@ -275,7 +276,7 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
                 />
               </Grid>
 
-              <Grid size={{ xs: 12, md: 6 }}>
+              <Grid size={{ xs: 12, md: 4 }}>
                 <FormControl fullWidth>
                   <InputLabel>Input Source</InputLabel>
                   <Select
@@ -286,6 +287,23 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
                     <MenuItem value="">None</MenuItem>
                     <MenuItem value="Sales Order">Sales Order</MenuItem>
                     <MenuItem value="Won Tender">Won Tender</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+
+              <Grid size={{ xs: 12, md: 3 }}>
+                <FormControl fullWidth>
+                  <InputLabel>Status</InputLabel>
+                  <Select
+                    label="Status"
+                    value={formData.status || 'Ongoing'}
+                    onChange={(e) => setFormData({ ...formData, status: e.target.value as any })}
+                  >
+                    <MenuItem value="Open">Open</MenuItem>
+                    <MenuItem value="Ongoing">Ongoing</MenuItem>
+                    <MenuItem value="On Hold">On Hold</MenuItem>
+                    <MenuItem value="Completed">Completed</MenuItem>
+                    <MenuItem value="Cancelled">Cancelled</MenuItem>
                   </Select>
                 </FormControl>
               </Grid>

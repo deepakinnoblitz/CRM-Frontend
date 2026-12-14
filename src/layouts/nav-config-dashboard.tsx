@@ -41,21 +41,23 @@ export type NavItem = {
 };
 
 
+// ----------------------  Project Management NavItem ------------------------------------
+export const projectManagementNavItem: NavItem = {
+  title: 'Project Management',
+  path: '/projects',
+  icon: <FaTasks size={18} />,
+  children: [
+    { title: 'Project', path: '/projects' },
+    { title: 'Task List', path: '/task-manager?view=all' },
+  ],
+};
+
 // ----------------------  HR NavBar ---------------------------------------------------
 export const hrNavData = [
   {
     title: 'HR Dashboard',
     path: '/',
     icon: <IoHomeOutline size={18} />,
-  },
-  {
-    title: 'Project Management',
-    path: '/projects',
-    icon: <FaTasks size={18} />,
-    children: [
-      { title: 'Project', path: '/projects' },
-      { title: 'Task List', path: '/task-manager?view=all' },
-    ],
   },
   {
     title: 'Employee Records',
@@ -680,6 +682,13 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
       addItems(employeeNavData);
       addItems(crmAndSalesNavData);
     }
+    if (roles.some((r) => r.toLowerCase() === 'project manager')) {
+      const filteredPm = filterItem(projectManagementNavItem);
+      if (filteredPm) {
+        const dashIdx = mergedNav.findIndex((i) => i.path === '/');
+        mergedNav.splice(dashIdx >= 0 ? dashIdx + 1 : 0, 0, filteredPm);
+      }
+    }
     return { hasAccess: true, navData: mergedNav };
   }
 
@@ -715,14 +724,7 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     }
 
     if (hasRole('Employee')) {
-      const processedEmployeeNav = [...employeeNavData];
-      if (hasRole('Project Manager')) {
-        const projectManagerItem = hrNavData.find((item) => item.title === 'Project Management');
-        if (projectManagerItem) {
-          processedEmployeeNav.splice(1, 0, projectManagerItem);
-        }
-      }
-      addItems(processedEmployeeNav);
+      addItems(employeeNavData);
       hasCustomRole = true;
     }
 
@@ -745,13 +747,23 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
       addItems(tenderNavData);
       hasCustomRole = true;
     }
+  }
 
-    if (hasRole('Project Manager')) {
-      const projectManagerItem = hrNavData.find((item) => item.title === 'Project Manager');
-      if (projectManagerItem) {
-        addItems([projectManagerItem]);
-        hasCustomRole = true;
-      }
+  if (hasRole('Project Manager')) {
+    if (!hasCustomRole) {
+      addItems([
+        {
+          title: 'Dashboard',
+          path: '/',
+          icon: <IoHomeOutline size={18} />,
+        },
+      ]);
+      hasCustomRole = true;
+    }
+    const filteredPm = filterItem(projectManagementNavItem);
+    if (filteredPm && !mergedNav.some((i) => i.title === 'Project Management')) {
+      const dashIdx = mergedNav.findIndex((i) => i.path === '/');
+      mergedNav.splice(dashIdx >= 0 ? dashIdx + 1 : 0, 0, filteredPm);
     }
   }
 
