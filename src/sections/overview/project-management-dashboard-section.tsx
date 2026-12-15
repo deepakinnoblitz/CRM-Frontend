@@ -223,7 +223,14 @@ export function ProjectManagementDashboardSection() {
   const paginatedRows = filteredRows.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
 
   return (
-    <Box sx={{ mb: 3 }}>
+    <Card
+      sx={{
+        p: 3,
+        mb: 3,
+        border: (t) => `1px solid ${alpha(t.palette.grey[500], 0.08)}`,
+        boxShadow: (t) => t.customShadows?.card,
+      }}
+    >
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         alignItems={{ xs: 'flex-start', sm: 'center' }}
@@ -478,6 +485,6 @@ export function ProjectManagementDashboardSection() {
           }}
         />
       </Card>
-    </Box>
+    </Card>
   );
 }

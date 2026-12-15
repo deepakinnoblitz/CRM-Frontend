@@ -1,4 +1,6 @@
-import dayjs, { Dayjs } from 'dayjs';
+import type { Dayjs } from 'dayjs';
+
+import dayjs from 'dayjs';
 import { IoFilter } from 'react-icons/io5';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -15,14 +17,16 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
   fetchTodayActivities,
+  type TodayActivities,
+  type TelecallingCalendarEvent,
   fetchTelecallingDashboardStats,
   fetchTelecallingCalendarEvents,
-  type TodayActivities,
   type TelecallingDashboardStats,
-  type TelecallingCalendarEvent,
 } from 'src/api/dashboard';
 
 import { CustomCalendar } from 'src/sections/events/components/custom-calendar';
@@ -39,6 +43,7 @@ import { ProposalFollowupsWidget } from '../proposal-followups-widget';
 export function TelecallingDashboardView() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { setProjectOverviewSlot } = useDashboardView();
 
   const [dateFilter, setDateFilter] = useState<string>('Filter');
   const [customStartDate, setCustomStartDate] = useState<Dayjs | null>(dayjs().subtract(7, 'day'));
@@ -244,6 +249,8 @@ export function TelecallingDashboardView() {
           </FormControl>
         </Stack>
       </Box>
+
+      <div ref={setProjectOverviewSlot} />
 
       <Grid container spacing={3}>
         {/* Row 1: Telecalling Summary Widgets (All leads, Hot, Average, Cold) */}

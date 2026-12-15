@@ -7,6 +7,8 @@ import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
     fetchMonthHolidays,
@@ -33,6 +35,7 @@ import { WeeklyPresentAbsentChart } from '../weekly-present-absent-chart';
 
 export function HRDashboardView() {
     const { user } = useAuth();
+    const { setProjectOverviewSlot } = useDashboardView();
     const [loading, setLoading] = useState(true);
     const [chartLoading, setChartLoading] = useState(false);
     const [data, setData] = useState<any>({
@@ -161,6 +164,8 @@ export function HRDashboardView() {
             <Typography variant="h4" sx={{ mb: { xs: 3, md: 2 }, mt: 3 }}>
                 Hi, {user?.full_name || 'HR User'}, Welcome back 👋
             </Typography>
+
+            <div ref={setProjectOverviewSlot} />
 
             <DashboardEomCard />
 

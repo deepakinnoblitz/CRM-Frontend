@@ -11,6 +11,8 @@ type DashboardViewContextType = {
   setView: (view: DashboardView) => void;
   isHRView: boolean;
   isCRMView: boolean;
+  projectOverviewSlot: HTMLDivElement | null;
+  setProjectOverviewSlot: (el: HTMLDivElement | null) => void;
 };
 
 const DashboardViewContext = createContext<DashboardViewContextType | undefined>(undefined);
@@ -44,6 +46,8 @@ export function DashboardViewProvider({ children }: { children: React.ReactNode 
     }
   }, [user, view]);
 
+  const [projectOverviewSlot, setProjectOverviewSlot] = useState<HTMLDivElement | null>(null);
+
   const handleSetView = useCallback((newView: DashboardView) => {
     setView(newView);
     localStorage.setItem('dashboard-view', newView);
@@ -54,6 +58,8 @@ export function DashboardViewProvider({ children }: { children: React.ReactNode 
     setView: handleSetView,
     isHRView: view === 'HR',
     isCRMView: view === 'CRM',
+    projectOverviewSlot,
+    setProjectOverviewSlot,
   };
 
   return <DashboardViewContext.Provider value={value}>{children}</DashboardViewContext.Provider>;

@@ -1,3 +1,7 @@
+import { createPortal } from 'react-dom';
+
+import Typography from '@mui/material/Typography';
+
 import { useDashboardView } from 'src/hooks/dashboard-view-context';
 
 import { CONFIG } from 'src/config-global';
@@ -19,7 +23,7 @@ import { useAuth } from 'src/auth/auth-context';
 
 export default function Page() {
   const { user } = useAuth();
-  const { view, isHRView, isCRMView } = useDashboardView();
+  const { view, isHRView, isCRMView, projectOverviewSlot } = useDashboardView();
 
   const isHR = user?.roles?.some((role: string) => role.toLowerCase() === 'hr');
   const isEmployee = user?.roles?.some((role: string) => role.toLowerCase() === 'employee');
@@ -69,13 +73,22 @@ export default function Page() {
       />
       <meta name="keywords" content="Innoblitz" />
 
-      {hasOtherDashboard ? renderDashboard() : isProjectManager ? null : <CRMDashboard />}
-
-      {isProjectManager && (
-        <DashboardContent maxWidth="xl" sx={{ mt: hasOtherDashboard ? 0 : 3 }}>
+      {hasOtherDashboard ? (
+        renderDashboard()
+      ) : isProjectManager ? (
+        <DashboardContent maxWidth="xl">
+          <Typography variant="h4" sx={{ mb: { xs: 3, md: 5 }, mt: 5 }}>
+            Hi, {user?.full_name || 'User'}, Welcome back 👋
+          </Typography>
           <ProjectManagementDashboardSection />
         </DashboardContent>
+      ) : (
+        <CRMDashboard />
       )}
+
+      {hasOtherDashboard && isProjectManager && projectOverviewSlot
+        ? createPortal(<ProjectManagementDashboardSection />, projectOverviewSlot)
+        : null}
     </>
   );
 }

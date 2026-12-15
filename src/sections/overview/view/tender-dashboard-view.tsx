@@ -24,6 +24,8 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
+
 import { fDate } from 'src/utils/format-time';
 
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -42,6 +44,7 @@ import { AnalyticsCurrentVisits } from '../analytics-current-visits';
 export function TenderDashboardView() {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { setProjectOverviewSlot } = useDashboardView();
 
   const [stats, setStats] = useState<TenderDashboardStats>({
     to_submit: 0,
@@ -204,6 +207,8 @@ export function TenderDashboardView() {
           </FormControl>
         </Stack>
       </Box>
+
+      <div ref={setProjectOverviewSlot} />
 
       <Grid container spacing={3}>
         {/* Row 1: To submit & Submitted */}

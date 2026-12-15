@@ -6,6 +6,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
 import { usePresence } from 'src/hooks/use-presence';
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
@@ -34,6 +35,7 @@ import { CalendarAttendanceChart } from '../calendar-attendance-chart';
 
 export function EmployeeDashboardView() {
     const { user } = useAuth();
+    const { setProjectOverviewSlot } = useDashboardView();
     const { status: currentStatus } = usePresence();
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState<EmployeeDashboardData | null>(null);
@@ -124,6 +126,8 @@ export function EmployeeDashboardView() {
             <Typography variant="h4" sx={{ mb: { xs: 3, md: 2 } }}>
                 Hi, {data.employee_name || user?.full_name || 'Employee'}, Welcome back 👋
             </Typography>
+
+            <div ref={setProjectOverviewSlot} />
 
 
             <DashboardEomCard />

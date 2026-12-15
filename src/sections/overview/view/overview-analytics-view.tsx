@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import { fetchDashboardStats, type DashboardStats, fetchTodayActivities, type TodayActivities } from 'src/api/dashboard';
 
@@ -16,6 +18,7 @@ import { AnalyticsWidgetSummary } from '../analytics-widget-summary';
 
 export function OverviewAnalyticsView() {
   const { user } = useAuth();
+  const { setProjectOverviewSlot } = useDashboardView();
 
   const [stats, setStats] = useState<DashboardStats>({
     leads: 0,
@@ -67,9 +70,11 @@ export function OverviewAnalyticsView() {
 
   return (
     <DashboardContent maxWidth="xl">
-      <Typography variant="h4" sx={{ mb: { xs: 3, md: 5 }, mt: 5  }}>
+      <Typography variant="h4" sx={{ mb: { xs: 3, md: 5 }, mt: 5 }}>
         Hi, {user?.full_name || 'User'}, Welcome back 👋
       </Typography>
+
+      <div ref={setProjectOverviewSlot} />
 
       <Grid container spacing={3}>
         {/* Leads Widget */}

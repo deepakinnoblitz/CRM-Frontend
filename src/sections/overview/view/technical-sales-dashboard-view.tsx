@@ -17,12 +17,14 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
+
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
     fetchTodayActivities,
     type TodayActivities,
-    fetchTelecallingCalendarEvents,
     type TelecallingCalendarEvent,
+    fetchTelecallingCalendarEvents,
     fetchTechnicalSalesDashboardStats,
     type TechnicalSalesDashboardStats,
 } from 'src/api/dashboard';
@@ -41,6 +43,7 @@ import { ProposalFollowupsWidget } from '../proposal-followups-widget';
 export function TechnicalSalesDashboardView() {
     const navigate = useNavigate();
     const { user } = useAuth();
+    const { setProjectOverviewSlot } = useDashboardView();
 
     const [stats, setStats] = useState<TechnicalSalesDashboardStats>({
         leads: 0,
@@ -252,6 +255,8 @@ export function TechnicalSalesDashboardView() {
                     </FormControl>
                 </Stack>
             </Box>
+
+            <div ref={setProjectOverviewSlot} />
 
             <Grid container spacing={3}>
                 {/* Row 1: 2 cards (Total Leads, Hot Leads) */}
