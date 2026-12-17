@@ -177,6 +177,46 @@ export interface HRDashboardData {
     pending_requests_list: Array<{ name: string; employee_name: string; subject: string; creation: string }>;
 }
 
+export interface HRRecruiterDashboardData {
+    open_job_openings: number;
+    total_applicants: number;
+    pending_referrals: number;
+    scheduled_interviews: number;
+    shortlisted_applicants: number;
+    new_joiners_count: number;
+    interview_pipeline: Array<{ stage: string; count: number }>;
+    upcoming_interviews: Array<{
+        name: string;
+        job_applicant: string;
+        applicant_name: string;
+        job_applied: string;
+        designation: string;
+        scheduled_on: string;
+        from_time: string;
+        overall_status: string;
+    }>;
+    outcomes: {
+        selected: number;
+        hold: number;
+        rejected: number;
+    };
+    outcome_candidates: Array<{
+        name: string;
+        applicant_name: string;
+        email_id: string;
+        job_title: string;
+        status: string;
+        modified: string;
+    }>;
+    new_joiners_list: Array<{
+        name: string;
+        employee_name: string;
+        designation: string;
+        department: string;
+        date_of_joining: string;
+    }>;
+}
+
 export interface EmployeeDashboardData {
     employee_name: string;
     employee: string;
@@ -332,6 +372,30 @@ export async function fetchHRDashboardData(): Promise<HRDashboardData> {
     if (!res.ok) {
         const error = await res.json();
         throw new Error(handleFrappeError(error, 'Failed to fetch HR dashboard data'));
+    }
+
+    const data = await res.json();
+    return data.message;
+}
+
+export async function fetchHRRecruiterDashboardData(params?: {
+    filter_type?: string;
+    from_date?: string;
+    to_date?: string;
+}): Promise<HRRecruiterDashboardData> {
+    const query = new URLSearchParams();
+    if (params?.filter_type) query.set('filter_type', params.filter_type);
+    if (params?.from_date) query.set('from_date', params.from_date);
+    if (params?.to_date) query.set('to_date', params.to_date);
+    const qs = query.toString() ? `?${query.toString()}` : '';
+
+    const res = await frappeRequest(
+        `/api/method/company.company.frontend_api.get_hr_recruiter_dashboard_data${qs}`
+    );
+
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(handleFrappeError(error, 'Failed to fetch HR Recruiter dashboard data'));
     }
 
     const data = await res.json();

@@ -13,6 +13,7 @@ import { TenderDashboardView } from 'src/sections/overview/view/tender-dashboard
 import { EmployeeDashboardView } from 'src/sections/overview/view/employee-dashboard-view';
 import { CombinedDashboardView } from 'src/sections/overview/view/combined-dashboard-view';
 import { TelecallingDashboardView } from 'src/sections/overview/view/telecalling-dashboard-view';
+import { HRRecruiterDashboardView } from 'src/sections/overview/view/hr-recruiter-dashboard-view';
 import { TechnicalSalesDashboardView } from 'src/sections/overview/view/technical-sales-dashboard-view';
 import { OverviewAnalyticsView as CRMDashboard } from 'src/sections/overview/view/overview-analytics-view';
 import { ProjectManagementDashboardSection } from 'src/sections/overview/project-management-dashboard-section';
@@ -26,6 +27,7 @@ export default function Page() {
   const { view, isHRView, isCRMView, projectOverviewSlot } = useDashboardView();
 
   const isHR = user?.roles?.some((role: string) => role.toLowerCase() === 'hr');
+  const isHRRecruiter = user?.roles?.some((role: string) => role.toLowerCase() === 'hr recruiter');
   const isEmployee = user?.roles?.some((role: string) => role.toLowerCase() === 'employee');
   const isSales = user?.roles?.some((role: string) => role.toLowerCase() === 'sales');
   const isCRM = user?.roles?.some((role: string) => role.toLowerCase() === 'crm user');
@@ -50,6 +52,7 @@ export default function Page() {
     }
 
     if (isHR) return <HRDashboardView />;
+    if (isHRRecruiter) return <HRRecruiterDashboardView />;
     if (isEmployee) return <EmployeeDashboardView />;
     if (isAdmin) return <CRMDashboard />;
     if (isSalesAndCRM) return <CombinedDashboardView />;
@@ -62,7 +65,7 @@ export default function Page() {
   };
 
   const hasOtherDashboard =
-    isHR || isEmployee || isAdmin || isSalesAndCRM || isTechnicalSales || isTelecalling || isTenderDepartment || isSales || isCRM;
+    isHR || isHRRecruiter || isEmployee || isAdmin || isSalesAndCRM || isTechnicalSales || isTelecalling || isTenderDepartment || isSales || isCRM;
 
   return (
     <>

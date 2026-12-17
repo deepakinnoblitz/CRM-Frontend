@@ -539,13 +539,62 @@ export const tenderNavData: NavItem[] = [
 ];
 
 
+// ----------------------  HR Recruiter NavBar ---------------------------------------------------
+export const hrRecruiterNavData: NavItem[] = [
+  {
+    title: 'Dashboard',
+    path: '/',
+    icon: <IoHomeOutline size={18} />,
+  },
+  {
+    title: 'Employee Records',
+    path: '/employee',
+    icon: <LuUsersRound size={18} />,
+    children: [
+      { title: 'Employee List', path: '/employee' },
+      { title: 'Users List', path: '/users' },
+    ],
+  },
+  {
+    title: 'Job Opening List',
+    path: '/job-openings',
+    icon: <LuUserRoundSearch size={18} />,
+  },
+  {
+    title: 'Job Applicant List',
+    path: '/job-applicants',
+    icon: <LuUsersRound size={18} />,
+  },
+  {
+    title: 'Interview List',
+    path: '/interviews',
+    icon: <RiCalendarScheduleLine size={18} />,
+  },
+  {
+    title: 'Employee Referral List',
+    path: '/employee-referrals?view=hr',
+    icon: <RiUserAddLine size={18} />,
+  },
+  {
+    title: 'Masters',
+    path: '/department',
+    icon: <IoMdFolderOpen size={22} />,
+    children: [
+      { title: 'Department', path: '/department' },
+      { title: 'Designation', path: '/designation' },
+      { title: 'Blood Group', path: '/blood-group' },
+    ],
+  },
+];
+
+
 // Helper function to check if user has any valid role
 export function hasValidRole(roles: string[] = []): boolean {
   if (roles.includes('Administrator')) {
     return true;
   }
 
-  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales', 'Tender Department', 'Project Manager'];
+  const validRolePatterns = ['HR', 'HR Recruiter', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales', 'Tender Department', 'Project Manager'];
   const hasValid = roles.some((role) => {
     const matches = validRolePatterns.includes(role);
     return matches;
@@ -745,6 +794,11 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
 
     if (hasRole('Tender Department')) {
       addItems(tenderNavData);
+      hasCustomRole = true;
+    }
+
+    if (hasRole('HR Recruiter')) {
+      addItems(hrRecruiterNavData);
       hasCustomRole = true;
     }
   }
