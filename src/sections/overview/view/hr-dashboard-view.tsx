@@ -7,6 +7,8 @@ import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
 
+import { useRouter } from 'src/routes/hooks';
+
 import { useDashboardView } from 'src/hooks/dashboard-view-context';
 
 import { DashboardContent } from 'src/layouts/dashboard';
@@ -24,9 +26,9 @@ import { Loader } from 'src/components/loader';
 
 import { useAuth } from 'src/auth/auth-context';
 
+import { HRKpiCard } from '../hr-kpi-card';
 import { HRCalendar } from '../hr-calendar';
 import { HRAnnouncements } from '../hr-announcements';
-import { HRSummaryWidget } from '../hr-summary-widget';
 import { HRDashboardTable } from '../hr-dashboard-table';
 import { DashboardEomCard } from '../dashboard-eom-card';
 import { WeeklyPresentAbsentChart } from '../weekly-present-absent-chart';
@@ -34,6 +36,7 @@ import { WeeklyPresentAbsentChart } from '../weekly-present-absent-chart';
 // ----------------------------------------------------------------------
 
 export function HRDashboardView() {
+    const router = useRouter();
     const { user } = useAuth();
     const { setProjectOverviewSlot } = useDashboardView();
     const [loading, setLoading] = useState(true);
@@ -180,40 +183,47 @@ export function HRDashboardView() {
 
                 {/* Summary Widgets */}
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
+                    <HRKpiCard
                         title="Total Employees"
                         total={data.total_employees || 0}
                         loading={loading}
+                        colorVariant="blue"
                         icon={<FaUsers />}
+                        badgeIcon="solar:users-group-rounded-bold"
+                        badgeLabel="Active"
+                        subLabel="Company directory"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-total-employees.png`}
+                        onClick={() => router.push('/employee')}
                     />
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
+                    <HRKpiCard
                         title="Pending Leave Applications"
                         total={data.pending_leaves || 0}
-                        color="warning"
                         loading={loading}
+                        colorVariant="amber"
                         icon={<GrDocumentUser />}
+                        badgeIcon="solar:calendar-mark-bold"
+                        badgeLabel={`${data.pending_leaves || 0} Pending`}
+                        subLabel="Awaiting approval"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-pending-leaves.png`}
+                        onClick={() => router.push('/leaves')}
                     />
                 </Grid>
 
-                {/* <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
-                        title="Yesterday Missing Attendance"
-                        total={data.missing_attendance || 0}
-                        color="error"
-                        icon={<Iconify icon={"solar:close-circle-bold-duotone" as any} width={32} />}
-                    />
-                </Grid> */}
-
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
+                    <HRKpiCard
                         title="Pending Request Applications"
                         total={data.pending_request || 0}
-                        color="info"
                         loading={loading}
+                        colorVariant="teal"
                         icon={<HiOutlineDocumentText />}
+                        badgeIcon="solar:document-text-bold"
+                        badgeLabel={`${data.pending_request || 0} Pending`}
+                        subLabel="Awaiting review"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-pending-requests.png`}
+                        onClick={() => router.push('/requests')}
                     />
                 </Grid>
 
