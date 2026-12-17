@@ -163,7 +163,12 @@ export interface HRDashboardData {
     announcements: Array<{ title: string; message: string; posting_date: string }>;
     total_employees: number;
     pending_leaves: number;
+    pending_request: number;
+    pending_reimbursements: number;
     present_today: number;
+    absent_today: number;
+    attendance_source: 'Attendance' | 'Daily Log';
+    today_is_holiday?: boolean;
     missing_attendance: number;
     todays_leaves: Array<{ employee_name: string; employee: string }>;
     todays_birthdays: Array<{ employee_name: string; employee: string }>;

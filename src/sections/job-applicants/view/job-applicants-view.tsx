@@ -469,9 +469,8 @@ export function JobApplicantsView() {
                 showIndex
                 headLabel={[
                   { id: 'applicant_name', label: 'Applicant Name' },
-                  { id: 'email_id', label: 'Email' },
-                  { id: 'phone_number', label: 'Phone' },
                   { id: 'job_title', label: 'Job Title' },
+                  { id: 'phone_number', label: 'Phone' },
                   { id: 'status', label: 'Status' },
                   { id: '', label: '' },
                 ]}

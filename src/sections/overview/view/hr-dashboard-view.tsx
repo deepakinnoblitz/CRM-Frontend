@@ -1,7 +1,7 @@
-import { FaUsers } from "react-icons/fa6";
 import { useState, useEffect } from 'react';
 import { GrDocumentUser } from "react-icons/gr";
 import { HiOutlineDocumentText } from "react-icons/hi2";
+import { FaUsers, FaReceipt, FaUserCheck, FaUserXmark } from "react-icons/fa6";
 
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
@@ -46,7 +46,11 @@ export function HRDashboardView() {
         total_employees: 0,
         pending_leaves: 0,
         pending_request: 0,
+        pending_reimbursements: 0,
         present_today: 0,
+        absent_today: 0,
+        attendance_source: 'Attendance',
+        today_is_holiday: false,
         missing_attendance: 0,
         todays_leaves: [],
         todays_birthdays: [],
@@ -162,6 +166,14 @@ export function HRDashboardView() {
 
     const isHrOnlyWithTaskAccess = !hasCrmOrSalesRole && user?.roles?.some((role: string) => role.toLowerCase().includes('task manager'));
 
+    const attendanceSource = data.attendance_source || 'Attendance';
+    const attendanceRoute = attendanceSource === 'Daily Log' ? '/daily-log' : '/attendance';
+    const totalEmployees = data.total_employees || 0;
+    const presentToday = data.present_today || 0;
+    const absentToday = data.absent_today || 0;
+    const presentPct = totalEmployees > 0 ? Math.round((presentToday / totalEmployees) * 100) : 0;
+    const absentPct = totalEmployees > 0 ? Math.round((absentToday / totalEmployees) * 100) : 0;
+
     return (
         <DashboardContent maxWidth="xl">
             <Typography variant="h4" sx={{ mb: { xs: 3, md: 2 }, mt: 3 }}>
@@ -181,11 +193,11 @@ export function HRDashboardView() {
                     />
                 </Grid>
 
-                {/* Summary Widgets */}
+                {/* Summary Widgets - Row 1 */}
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <HRKpiCard
                         title="Total Employees"
-                        total={data.total_employees || 0}
+                        total={totalEmployees}
                         loading={loading}
                         colorVariant="blue"
                         icon={<FaUsers />}
@@ -197,6 +209,37 @@ export function HRDashboardView() {
                     />
                 </Grid>
 
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                    <HRKpiCard
+                        title="Today Present"
+                        total={presentToday}
+                        loading={loading}
+                        colorVariant="emerald"
+                        icon={<FaUserCheck />}
+                        badgeIcon="solar:check-circle-bold"
+                        badgeLabel={`${presentPct}%`}
+                        subLabel={`via ${attendanceSource}`}
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-today-present.png`}
+                        onClick={() => router.push(attendanceRoute)}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                    <HRKpiCard
+                        title="Today Absent"
+                        total={absentToday}
+                        loading={loading}
+                        colorVariant="rose"
+                        icon={<FaUserXmark />}
+                        badgeIcon="solar:close-circle-bold"
+                        badgeLabel={data.today_is_holiday ? 'Holiday' : `${absentPct}%`}
+                        subLabel={`via ${attendanceSource}`}
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-today-absent.png`}
+                        onClick={() => router.push(attendanceRoute)}
+                    />
+                </Grid>
+
+                {/* Summary Widgets - Row 2 */}
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
                     <HRKpiCard
                         title="Pending Leave Applications"
@@ -224,6 +267,21 @@ export function HRDashboardView() {
                         subLabel="Awaiting review"
                         illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-pending-requests.png`}
                         onClick={() => router.push('/requests')}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                    <HRKpiCard
+                        title="Pending Reimbursement"
+                        total={data.pending_reimbursements || 0}
+                        loading={loading}
+                        colorVariant="purple"
+                        icon={<FaReceipt />}
+                        badgeIcon="solar:wallet-money-bold"
+                        badgeLabel={`${data.pending_reimbursements || 0} Pending`}
+                        subLabel="Awaiting settlement"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-pending-reimbursements.png`}
+                        onClick={() => router.push('/reimbursement-claims')}
                     />
                 </Grid>
 

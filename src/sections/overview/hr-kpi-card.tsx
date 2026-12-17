@@ -15,7 +15,7 @@ import { Iconify } from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
 
-type ColorVariant = 'blue' | 'amber' | 'teal';
+type ColorVariant = 'blue' | 'amber' | 'teal' | 'emerald' | 'rose' | 'purple';
 
 const COLOR_MAP: Record<ColorVariant, { accent: string; badgeText: string; tint: string }> = {
   blue: {
@@ -32,6 +32,21 @@ const COLOR_MAP: Record<ColorVariant, { accent: string; badgeText: string; tint:
     accent: '#10B981',
     badgeText: '#059669',
     tint: '#14B8A6',
+  },
+  emerald: {
+    accent: '#16A34A',
+    badgeText: '#15803D',
+    tint: '#22C55E',
+  },
+  rose: {
+    accent: '#F43F5E',
+    badgeText: '#E11D48',
+    tint: '#FB7185',
+  },
+  purple: {
+    accent: '#8B5CF6',
+    badgeText: '#7C3AED',
+    tint: '#A78BFA',
   },
 };
 
