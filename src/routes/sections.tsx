@@ -170,7 +170,6 @@ export const EmployeeDetailsPage = lazy(() => import('src/pages/employee/details
 export const AttendancePage = lazy(() => import('src/pages/attendance'));
 export const LeavesPage = lazy(() => import('src/pages/leaves'));
 export const LeaveAllocationsPage = lazy(() => import('src/pages/leave-allocations'));
-export const PayrollPage = lazy(() => import('src/pages/payroll'));
 export const RequestsPage = lazy(() => import('src/pages/requests'));
 export const AnnouncementsPage = lazy(() => import('src/pages/announcements'));
 export const AssetsPage = lazy(() => import('src/pages/assets'));
@@ -189,6 +188,7 @@ export const ExpenseTrackerPage = lazy(() => import('src/pages/expense-tracker')
 export const ReimbursementClaimsPage = lazy(() => import('src/pages/reimbursement-claims'));
 const RenewalTrackerPage = lazy(() => import('src/pages/renewals-tracker'));
 const SalarySlipsPage = lazy(() => import('src/pages/salary-slips'));
+const SalarySlipDetailsPage = lazy(() => import('src/pages/salary-slip-details'));
 const JobOpeningsPage = lazy(() => import('src/pages/job-openings'));
 const JobApplicantsPage = lazy(() => import('src/pages/job-applicants'));
 const InterviewPage = lazy(() => import('src/pages/interviews'));
@@ -496,7 +496,6 @@ export const routesSection: RouteObject[] = [
       { path: 'attendance', element: <RolePermissionGuard actionKey="attendance_list"><AttendancePage /></RolePermissionGuard> },
       { path: 'leaves', element: <RolePermissionGuard actionKey="leaves"><LeavesPage /></RolePermissionGuard> },
       { path: 'leave-allocations', element: <RolePermissionGuard actionKey="leaves"><LeaveAllocationsPage /></RolePermissionGuard> },
-      { path: 'payroll', element: <PayrollPage /> },
       { path: 'requests', element: <RolePermissionGuard actionKey="requests"><RequestsPage /></RolePermissionGuard> },
       { path: 'announcements', element: <RolePermissionGuard actionKey="announcements"><AnnouncementsPage /></RolePermissionGuard> },
       {
@@ -551,7 +550,13 @@ export const routesSection: RouteObject[] = [
       { path: 'holidays', element: <RolePermissionGuard actionKey="holidays"><HolidaysPage /></RolePermissionGuard> },
       { path: 'reimbursement-claims', element: <RolePermissionGuard actionKey="reimbursement_claims"><ReimbursementClaimsPage /></RolePermissionGuard> },
       { path: 'renewals-tracker', element: <RenewalTrackerPage /> },
-      { path: 'salary-slips', element: <RolePermissionGuard actionKey="salary_slips"><SalarySlipsPage /></RolePermissionGuard> },
+      {
+        path: 'salary-slips',
+        children: [
+          { index: true, element: <RolePermissionGuard actionKey="salary_slips"><SalarySlipsPage /></RolePermissionGuard> },
+          { path: ':id/view', element: <RolePermissionGuard actionKey="salary_slips"><SalarySlipDetailsPage /></RolePermissionGuard> },
+        ],
+      },
       { path: 'job-openings', element: <RolePermissionGuard actionKey="job_openings"><JobOpeningsPage /></RolePermissionGuard> },
       { path: 'job-applicants', element: <RolePermissionGuard actionKey="job_applicants"><JobApplicantsPage /></RolePermissionGuard> },
       { path: 'interviews', element: <RolePermissionGuard actionKey="interviews"><InterviewPage /></RolePermissionGuard> },
