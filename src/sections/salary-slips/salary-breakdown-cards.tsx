@@ -1,3 +1,4 @@
+import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
@@ -12,12 +13,23 @@ import TableHead from '@mui/material/TableHead';
 import Typography from '@mui/material/Typography';
 import TableContainer from '@mui/material/TableContainer';
 
-import { fCurrency } from 'src/utils/format-number';
+import { fNumber, fCurrency } from 'src/utils/format-number';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 
 // ----------------------------------------------------------------------
+
+function renderCurrency(amount: number) {
+  return (
+    <Box component="span" sx={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+      <Box component="span" sx={{ fontFamily: "Arial, 'sans-serif'", mr: 0.5, fontSize: '0.95em' }}>
+        ₹
+      </Box>
+      {fNumber(amount || 0)}
+    </Box>
+  );
+}
 
 type ComponentRow = {
   component_name: string;
@@ -139,12 +151,12 @@ export function SalaryBreakdownCards({
                     </Grid>
                     <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                       <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                        {stdAmt && stdAmt > 0 ? fCurrency(stdAmt) : '—'}
+                        {stdAmt && stdAmt > 0 ? renderCurrency(stdAmt) : '—'}
                       </Typography>
                     </Grid>
                     <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                       <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                        {fCurrency(row.amount || 0)}
+                        {renderCurrency(row.amount || 0)}
                       </Typography>
                     </Grid>
                   </Grid>
@@ -162,12 +174,12 @@ export function SalaryBreakdownCards({
               </Grid>
               <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                 <Typography variant="subtitle2" sx={{ fontWeight: 600, color: 'text.secondary' }}>
-                  {computedStandardGross > 0 ? fCurrency(computedStandardGross) : '—'}
+                  {computedStandardGross > 0 ? renderCurrency(computedStandardGross) : '—'}
                 </Typography>
               </Grid>
               <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#00A76F' }}>
-                  {fCurrency(earnedGrossPay || 0)}
+                  {renderCurrency(earnedGrossPay || 0)}
                 </Typography>
               </Grid>
             </Grid>
@@ -229,12 +241,12 @@ export function SalaryBreakdownCards({
                         </Grid>
                         <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
-                            {stdAmt && stdAmt > 0 ? fCurrency(stdAmt) : '—'}
+                            {stdAmt && stdAmt > 0 ? renderCurrency(stdAmt) : '—'}
                           </Typography>
                         </Grid>
                         <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                           <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
-                            {fCurrency(row.amount || 0)}
+                            {renderCurrency(row.amount || 0)}
                           </Typography>
                         </Grid>
                       </Grid>
@@ -254,7 +266,7 @@ export function SalaryBreakdownCards({
                       </Grid>
                       <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                         <Typography variant="body2" sx={{ fontWeight: 700, color: '#FF5630' }}>
-                          {fCurrency(lopAmount)}
+                          {renderCurrency(lopAmount)}
                         </Typography>
                       </Grid>
                     </Grid>
@@ -278,7 +290,7 @@ export function SalaryBreakdownCards({
               </Grid>
               <Grid size={{ xs: 3 }} sx={{ textAlign: 'right' }}>
                 <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#FF5630' }}>
-                  {fCurrency(totalDeduction || 0)}
+                  {renderCurrency(totalDeduction || 0)}
                 </Typography>
               </Grid>
             </Grid>
