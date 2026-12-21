@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 import { useState, useEffect } from 'react';
+import { FaClock, FaFolderOpen, FaCircleCheck, FaChartColumn } from 'react-icons/fa6';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -30,6 +31,8 @@ import { Iconify } from 'src/components/iconify';
 
 import { useAuth } from 'src/auth/auth-context';
 
+import { HRKpiCard } from './hr-kpi-card';
+
 // ----------------------------------------------------------------------
 
 type ProjectRowWithStats = ProjectManagement & {
@@ -40,90 +43,6 @@ type ProjectRowWithStats = ProjectManagement & {
   daysLeft: number | null;
   isDeadlineNear: boolean;
 };
-
-function KPICard({
-  title,
-  value,
-  icon,
-  gradient,
-  borderColor,
-  circleColor,
-  accentColor,
-}: {
-  title: string;
-  value: string | number;
-  icon: string;
-  gradient: string;
-  borderColor: string;
-  circleColor: string;
-  accentColor: string;
-}) {
-  return (
-    <Card
-      sx={{
-        px: 2.25,
-        py: 1.5,
-        borderRadius: 2.5,
-        position: 'relative',
-        overflow: 'hidden',
-        background: gradient,
-        border: `1px solid ${borderColor}`,
-        boxShadow: '0 4px 18px rgba(15, 23, 42, 0.04)',
-        '&::after': {
-          content: '""',
-          position: 'absolute',
-          right: -28,
-          top: '50%',
-          transform: 'translateY(-50%)',
-          width: 136,
-          height: 136,
-          borderRadius: '50%',
-          bgcolor: circleColor,
-          pointerEvents: 'none',
-          zIndex: 0,
-        },
-      }}
-    >
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        spacing={1.5}
-        sx={{ position: 'relative', zIndex: 1 }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="subtitle2" sx={{ color: 'text.secondary', fontWeight: 700, mb: 0.25 }}>
-            {title}
-          </Typography>
-          <Typography variant="h4" sx={{ fontWeight: 800, lineHeight: 1.15, color: 'text.primary' }}>
-            {value}
-          </Typography>
-        </Box>
-
-        <Box
-          sx={{
-            width: 66,
-            height: 66,
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            border: `1px solid ${alpha(accentColor, 0.24)}`,
-            background: `radial-gradient(circle, ${alpha(accentColor, 0.18)} 0%, ${alpha(accentColor, 0.02)} 72%)`,
-            color: accentColor,
-            flexShrink: 0,
-          }}
-        >
-          <Iconify
-            icon={icon as any}
-            width={36}
-            sx={{ filter: `drop-shadow(0 4px 10px ${alpha(accentColor, 0.28)})` }}
-          />
-        </Box>
-      </Stack>
-    </Card>
-  );
-}
 
 export function ProjectManagementDashboardSection() {
   const theme = useTheme();
@@ -266,41 +185,65 @@ export function ProjectManagementDashboardSection() {
           gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
         }}
       >
-        <KPICard
+        <HRKpiCard
           title="Ongoing Projects"
-          value={ongoingCount}
-          icon="solar:folder-with-files-bold-duotone"
-          gradient="linear-gradient(135deg, #f3f9ff 0%, #e6f2ff 100%)"
-          borderColor="rgba(14, 165, 233, 0.18)"
-          circleColor="rgba(14, 165, 233, 0.1)"
-          accentColor="#0ea5e9"
+          total={ongoingCount}
+          loading={loading}
+          colorVariant="blue"
+          icon={<FaFolderOpen />}
+          badgeIcon="solar:folder-with-files-bold"
+          badgeLabel="Active"
+          subLabel="In progress"
+          illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/pm-ongoing-projects.png`}
+          onClick={() => {
+            setFilterTab('ongoing');
+            setPage(0);
+          }}
         />
-        <KPICard
+        <HRKpiCard
           title="Deadline Near"
-          value={deadlineNearCount}
-          icon="solar:alarm-bold-duotone"
-          gradient="linear-gradient(135deg, #fffcf0 0%, #fef4d6 100%)"
-          borderColor="rgba(245, 158, 11, 0.2)"
-          circleColor="rgba(245, 158, 11, 0.1)"
-          accentColor="#f59e0b"
+          total={deadlineNearCount}
+          loading={loading}
+          colorVariant="amber"
+          icon={<FaClock />}
+          badgeIcon="solar:alarm-bold"
+          badgeLabel="Due Soon"
+          subLabel="Within 7 days"
+          illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/pm-deadline-near.png`}
+          onClick={() => {
+            setFilterTab('deadline_near');
+            setPage(0);
+          }}
         />
-        <KPICard
+        <HRKpiCard
           title="Completed Projects"
-          value={completedCount}
-          icon="solar:check-circle-bold-duotone"
-          gradient="linear-gradient(135deg, #f2fdf6 0%, #dffae9 100%)"
-          borderColor="rgba(16, 185, 129, 0.18)"
-          circleColor="rgba(16, 185, 129, 0.1)"
-          accentColor="#10b981"
+          total={completedCount}
+          loading={loading}
+          colorVariant="emerald"
+          icon={<FaCircleCheck />}
+          badgeIcon="solar:check-circle-bold"
+          badgeLabel="Delivered"
+          subLabel="Closed"
+          illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/pm-completed-projects.png`}
+          onClick={() => {
+            setFilterTab('completed');
+            setPage(0);
+          }}
         />
-        <KPICard
+        <HRKpiCard
           title="Avg. Completion"
-          value={`${avgCompletion}%`}
-          icon="solar:chart-2-bold-duotone"
-          gradient="linear-gradient(135deg, #f7f5ff 0%, #ebe6ff 100%)"
-          borderColor="rgba(124, 58, 237, 0.18)"
-          circleColor="rgba(124, 58, 237, 0.1)"
-          accentColor="#7c3aed"
+          total={`${avgCompletion}%`}
+          loading={loading}
+          colorVariant="purple"
+          icon={<FaChartColumn />}
+          badgeIcon="solar:chart-2-bold-duotone"
+          badgeLabel={`${rows.length} Projects`}
+          subLabel="Overall progress"
+          illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/pm-avg-completion.png`}
+          onClick={() => {
+            setFilterTab('all');
+            setPage(0);
+          }}
         />
       </Box>
 

@@ -57,7 +57,7 @@ const COLOR_MAP: Record<ColorVariant, { accent: string; badgeText: string; tint:
 
 type Props = CardProps & {
   title: string;
-  total: number;
+  total: number | string;
   icon: React.ReactNode;
   badgeIcon?: string;
   badgeLabel: string;
@@ -190,7 +190,7 @@ export function HRKpiCard({
                 color: '#1C252E',
               }}
             >
-              {fNumber(total)}
+              {typeof total === 'number' ? fNumber(total) : total}
             </Typography>
           )}
         </Box>
