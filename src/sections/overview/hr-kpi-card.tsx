@@ -88,9 +88,9 @@ export function HRKpiCard({
       onClick={onClick}
       sx={[
         {
-          p: 2.25,
-          pl: 3,
-          minHeight: 136,
+          p: 1.75,
+          pl: 2.5,
+          minHeight: 116,
           borderRadius: 2.5,
           position: 'relative',
           overflow: 'hidden',
@@ -119,10 +119,10 @@ export function HRKpiCard({
       <Box
         sx={{
           position: 'absolute',
-          right: -22,
-          top: -16,
-          width: 165,
-          height: 116,
+          right: -20,
+          top: -14,
+          width: 148,
+          height: 100,
           borderRadius: '50%',
           background: `radial-gradient(circle at 45% 50%, ${alpha(palette.tint, 0.16)} 0%, ${alpha(palette.tint, 0.09)} 72%, ${alpha(palette.tint, 0.05)} 100%)`,
           pointerEvents: 'none',
@@ -140,7 +140,7 @@ export function HRKpiCard({
           right: 0,
           bottom: 0,
           width: '100%',
-          height: 58,
+          height: 48,
           pointerEvents: 'none',
         }}
       >
@@ -183,7 +183,7 @@ export function HRKpiCard({
           ) : (
             <Typography
               sx={{
-                fontSize: { xs: '1.85rem', sm: '2.125rem' },
+                fontSize: { xs: '1.5rem', sm: '1.65rem' },
                 fontWeight: 800,
                 lineHeight: 1.15,
                 letterSpacing: '-0.02em',
@@ -231,21 +231,21 @@ export function HRKpiCard({
           src={illustrationSrc}
           alt={title}
           sx={{
-            width: { xs: 84, sm: 96 },
-            height: { xs: 84, sm: 96 },
+            width: { xs: 72, sm: 82 },
+            height: { xs: 72, sm: 82 },
             objectFit: 'contain',
             pointerEvents: 'none',
             userSelect: 'none',
-            mt: -2.25,
-            mr: -1,
+            mt: -1.75,
+            mr: -0.75,
           }}
         />
 
         <Box
           className="hr-kpi-arrow"
           sx={{
-            width: 32,
-            height: 32,
+            width: 28,
+            height: 28,
             borderRadius: '50%',
             bgcolor: '#FFFFFF',
             color: palette.accent,

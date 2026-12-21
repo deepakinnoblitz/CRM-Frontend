@@ -1849,6 +1849,13 @@ export function EmployeeView() {
                                                 <EmployeeProbationTab
                                                     employeeId={currentEmployeeId}
                                                     onUpdated={() => refetch()}
+                                                    onLoaded={(details) => {
+                                                        setFormData((prev: any) => ({
+                                                            ...prev,
+                                                            probation_status: details.employee.probation_status,
+                                                            probation_end_date: details.employee.probation_end_date || prev.probation_end_date,
+                                                        }));
+                                                    }}
                                                 />
                                             ) : (
                                                 <Alert severity="info">

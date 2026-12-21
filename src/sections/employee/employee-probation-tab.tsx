@@ -1,7 +1,7 @@
 import type { Dayjs } from 'dayjs';
 
 import dayjs from 'dayjs';
-import { useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -57,11 +57,15 @@ type Props = {
   employeeId: string;
   readOnly?: boolean;
   onUpdated?: () => void;
+  onLoaded?: (details: EmployeeProbationDetails) => void;
 };
 
-export function EmployeeProbationTab({ employeeId, readOnly = false, onUpdated }: Props) {
+export function EmployeeProbationTab({ employeeId, readOnly = false, onUpdated, onLoaded }: Props) {
   const router = useRouter();
   const { user } = useAuth();
+
+  const onLoadedRef = useRef(onLoaded);
+  onLoadedRef.current = onLoaded;
 
   const canManage =
     !readOnly &&
@@ -104,6 +108,7 @@ export function EmployeeProbationTab({ employeeId, readOnly = false, onUpdated }
     try {
       const res = await fetchEmployeeProbationDetails(employeeId);
       setDetails(res);
+      onLoadedRef.current?.(res);
       const reviewedMonths = new Set((res.reviews || []).map((r) => Number(r.review_month)));
       const totalMonths = res.settings?.default_probation_months || 3;
       for (let m = 1; m <= totalMonths; m += 1) {
