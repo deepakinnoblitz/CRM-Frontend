@@ -96,7 +96,6 @@ export function HRDashboardView() {
                     ...hrData,
                     holidays,
                     renewals,
-                    present_today: stats?.present || 0,
                     missing_attendance: stats?.missing || 0,
                     missing_attendance_chart: missingAttendanceChart,
                     weekly_present_chart: weeklyPresentChart,

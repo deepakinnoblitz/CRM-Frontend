@@ -1,6 +1,6 @@
 import { PiMoneyWavy } from "react-icons/pi";
 import { useState, useEffect, useCallback } from 'react';
-import { RiKey2Line, RiImageLine, RiGlobalLine, RiDashboardLine, RiNotification3Line, RiLayoutMasonryLine, RiMoneyDollarBoxLine, RiCheckboxCircleLine, RiMailLine } from "react-icons/ri";
+import { RiKey2Line, RiMailLine, RiImageLine, RiGlobalLine, RiDashboardLine, RiShieldUserLine, RiCheckboxCircleLine, RiNotification3Line, RiLayoutMasonryLine } from "react-icons/ri";
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -28,6 +28,7 @@ import { SettingsLiveKit } from '../settings-livekit';
 import { SettingsSidebar } from '../settings-sidebar';
 import { SettingsCurrency } from '../settings-currency';
 import { SettingsDashboard } from '../settings-dashboard';
+import { SettingsProbation } from '../settings-probation';
 import { SettingsSalarySlip } from '../settings-salary-slip';
 import { SettingsCompanyEmail } from '../settings-company-email';
 import { SettingsNotifications } from '../settings-notifications';
@@ -41,6 +42,7 @@ const TABS = [
   { value: 'currency', label: 'Currency & Locale', icon: <RiGlobalLine size={22} /> },
   { value: 'notifications', label: 'Notifications', icon: <RiNotification3Line size={22} /> },
   { value: 'salary', label: 'Salary Slip', icon: <PiMoneyWavy size={22} /> },
+  { value: 'probation', label: 'Probation', icon: <RiShieldUserLine size={22} /> },
   { value: 'email', label: 'Email', icon: <RiMailLine size={22} /> },
   { value: 'api', label: 'API', icon: <RiKey2Line size={22} /> },
 ];
@@ -238,6 +240,13 @@ export function SettingsView() {
 
         {currentTab === 'currency' && (
           <SettingsCurrency
+            data={formData}
+            onChange={handleUpdateField}
+          />
+        )}
+
+        {currentTab === 'probation' && (
+          <SettingsProbation
             data={formData}
             onChange={handleUpdateField}
           />

@@ -62,6 +62,7 @@ import { useAuth } from 'src/auth/auth-context';
 import { TableNoData } from '../../lead/table-no-data';
 import { EmployeeTableRow } from '../employee-table-row';
 import { TableEmptyRows } from '../../lead/table-empty-rows';
+import { EmployeeProbationTab } from '../employee-probation-tab';
 import { DepartmentCreateDialog } from '../department-create-dialog';
 import { BloodGroupCreateDialog } from '../blood-group-create-dialog';
 import EmployeeTableFiltersDrawer from '../employee-table-filters-drawer';
@@ -584,7 +585,7 @@ export function EmployeeView() {
         }
     };
     const handleOpenCreate = async () => {
-        setFormData({ status: 'Active', ctc: 0, skip_probation: 0, country: 'India', documents: [] });
+        setFormData({ status: 'Active', ctc: 0, skip_probation: 0, probation_status: 'In Probation', country: 'India', documents: [] });
         setFormErrors({});
         setOpenCreate(true);
         setCurrentTab(0);
@@ -598,7 +599,7 @@ export function EmployeeView() {
         setOpenCreate(false);
         setFormErrors({});
         setCurrentEmployeeId(null);
-        setFormData({ status: 'Active', ctc: 0, skip_probation: 0, country: 'India', documents: [] });
+        setFormData({ status: 'Active', ctc: 0, skip_probation: 0, probation_status: 'In Probation', country: 'India', documents: [] });
         setServerAlert({ message: '', severity: 'info' });
         setStateOptions([]);
         setCityOptions([]);
@@ -1763,6 +1764,11 @@ export function EmployeeView() {
                             iconPosition="start"
                         />
                         <Tab
+                            label="Probation Info"
+                            icon={<Iconify icon={"solar:shield-user-bold" as any} width={20} />}
+                            iconPosition="start"
+                        />
+                        <Tab
                             label="Salary Info"
                             icon={<TbMoneybagPlus size={20} />}
                             iconPosition="start"
@@ -1807,7 +1813,6 @@ export function EmployeeView() {
                                             {renderField('date_of_joining', 'Joining Date', 'date', [], {}, true)}
                                             {renderField('user', 'User Login (Email)', 'autocomplete', fieldOptions['user'] || [], {}, true)}
                                             {renderField('status', 'Status', 'select', ['Active', 'Inactive'], {}, true)}
-                                            {renderField('skip_probation', 'Skip Probation', 'checkbox')}
                                         </Box>
                                     </>
 
@@ -1824,6 +1829,38 @@ export function EmployeeView() {
                             )}
 
                             {currentTab === 1 && (
+                                <Stack spacing={3}>
+                                    <Box>
+                                        {renderField('skip_probation', 'Skip Probation', 'checkbox')}
+                                    </Box>
+
+                                    {formData.skip_probation ? (
+                                        <Alert severity="info">
+                                            Probation is skipped for this employee.
+                                        </Alert>
+                                    ) : (
+                                        <>
+                                            <Box display="grid" gridTemplateColumns={{ xs: '1fr', sm: '1fr 1fr' }} gap={3}>
+                                                {renderField('probation_status', 'Probation Status', 'select', ['In Probation', 'Probation OK', 'Probation Not OK'])}
+                                                {renderField('probation_end_date', 'Probation End Date', 'date')}
+                                            </Box>
+
+                                            {currentEmployeeId ? (
+                                                <EmployeeProbationTab
+                                                    employeeId={currentEmployeeId}
+                                                    onUpdated={() => refetch()}
+                                                />
+                                            ) : (
+                                                <Alert severity="info">
+                                                    Monthly probation reviews, confirmation, and relieving actions become available after creating the employee.
+                                                </Alert>
+                                            )}
+                                        </>
+                                    )}
+                                </Stack>
+                            )}
+
+                            {currentTab === 2 && (
                                 <Box>
                                     {/* Section 4: Salary & breakdown */}
                                     <Typography variant="h6" sx={{ mb: 3, color: 'primary.main' }}>Salary Details</Typography>
@@ -1907,7 +1944,7 @@ export function EmployeeView() {
                                 </Box>
                             )}
 
-                            {currentTab === 2 && (
+                            {currentTab === 3 && (
                                 <Box>
                                     {renderDocumentsTable()}
                                 </Box>

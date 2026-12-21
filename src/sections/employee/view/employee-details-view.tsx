@@ -33,6 +33,7 @@ import { Iconify } from 'src/components/iconify';
 import PersonalityGauge from 'src/sections/employee-evaluation/component/personality-gauge';
 
 import { ProfileBadges } from '../profile-badges';
+import { EmployeeProbationTab } from '../employee-probation-tab';
 
 // ----------------------------------------------------------------------
 
@@ -224,6 +225,7 @@ export function EmployeeDetailsView() {
                             }}
                         >
                             <Tab label="Employee Info" icon={<LuUserCheck size={20} />} iconPosition="start" />
+                            <Tab label="Probation Info" icon={<Iconify icon={"solar:shield-user-bold" as any} width={20} />} iconPosition="start" />
                             <Tab label="Performance" icon={<Iconify icon={"solar:chart-bold" as any} width={20} />} iconPosition="start" />
                             <Tab label="Salary Info" icon={<TbMoneybagPlus size={20} />} iconPosition="start" />
                             <Tab label="Documents" icon={<GrDocumentLocked size={20} />} iconPosition="start" />
@@ -274,7 +276,7 @@ export function EmployeeDetailsView() {
                                 </Box>
                             )}
 
-                             {currentTab === 1 && (
+                             {currentTab === 2 && (
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4, overflowX: 'hidden' }}>
                                     {/* Evaluation Dashboard */}
                                     <Box>
@@ -471,7 +473,7 @@ export function EmployeeDetailsView() {
                                 </Box>
                             )}
 
-                            {currentTab === 2 && (
+                            {currentTab === 3 && (
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                                     {/* Bank & Identification */}
                                     <Box>
@@ -615,7 +617,7 @@ export function EmployeeDetailsView() {
                                 </Box>
                             )}
 
-                            {currentTab === 3 && (
+                            {currentTab === 4 && (
                                 <Box>
                                     <SectionHeader title="Documents" icon="solar:document-bold" />
                                     <Box display="grid" gap={2}>
@@ -657,6 +659,10 @@ export function EmployeeDetailsView() {
                                         )}
                                     </Box>
                                 </Box>
+                            )}
+
+                            {currentTab === 1 && employee?.name && (
+                                <EmployeeProbationTab employeeId={employee.name} readOnly />
                             )}
                         </Box>
                     </Box>
