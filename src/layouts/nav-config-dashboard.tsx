@@ -391,7 +391,7 @@ export const crmAndSalesNavData = [
     path: '/master',
     icon: <IoMdFolderOpen size={22} />,
     children: [
-      { title: 'Lead From', path: '/master/lead-from' },
+      { title: 'Lead Source', path: '/master/lead-from' },
       { title: 'Service', path: '/master/service' },
       { title: 'Item', path: '/master/item' },
       { title: 'Payment Terms', path: '/master/payment-terms' },
@@ -451,7 +451,7 @@ export const telecallingNavData: NavItem[] = [
     path: '/master',
     icon: <IoMdFolderOpen size={22} />,
     children: [
-      { title: 'Lead From', path: '/master/lead-from' },
+      { title: 'Lead Source', path: '/master/lead-from' },
       { title: 'Requirement', path: '/master/service' },
       { title: 'Call Status', path: '/master/call-status' },
       { title: 'Meeting Status', path: '/master/meeting-status' },

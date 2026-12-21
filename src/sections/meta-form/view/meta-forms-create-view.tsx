@@ -161,9 +161,9 @@ export function MetaFormsCreateView() {
             }
             setCreateLeadFromOpen(false);
             setNewLeadFromName('');
-            enqueueSnackbar('Lead From created successfully', { variant: 'success' });
+            enqueueSnackbar('Lead Source created successfully', { variant: 'success' });
         } catch (error: any) {
-            enqueueSnackbar(error?.message || 'Failed to create Lead From', { variant: 'error' });
+            enqueueSnackbar(error?.message || 'Failed to create Lead Source', { variant: 'error' });
         } finally {
             setCreatingLeadFrom(false);
         }
@@ -634,7 +634,7 @@ export function MetaFormsCreateView() {
                                                         } else if (inputValue === '') {
                                                             filtered.push({
                                                                 inputValue: '',
-                                                                label: '+ Create Lead From',
+                                                                label: '+ Create Lead Source',
                                                                 isNew: true,
                                                             } as any);
                                                         }
@@ -665,7 +665,7 @@ export function MetaFormsCreateView() {
                                                                     <Stack direction="row" alignItems="center" spacing={1.5} sx={{ py: 0.5 }}>
                                                                         <Iconify icon="solar:add-circle-bold" width={24} />
                                                                         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                                                                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Lead From'}
+                                                                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Lead Source'}
                                                                         </Typography>
                                                                     </Stack>
                                                                 ) : (
@@ -675,7 +675,7 @@ export function MetaFormsCreateView() {
                                                         );
                                                     }}
                                                     renderInput={(params) => (
-                                                        <TextField {...params} placeholder="Select Lead From" />
+                                                        <TextField {...params} placeholder="Select Lead Source" />
                                                     )}
                                                 />
                                             ) : (
@@ -729,7 +729,7 @@ export function MetaFormsCreateView() {
                 }}
             >
                 <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, pb: 2 }}>
-                    <Typography variant="h6" sx={{ fontWeight: 600 }}>Create Lead From</Typography>
+                    <Typography variant="h6" sx={{ fontWeight: 600 }}>Create Lead Source</Typography>
                     <IconButton
                         onClick={() => !creatingLeadFrom && setCreateLeadFromOpen(false)}
                         sx={{ color: 'text.secondary' }}
@@ -740,7 +740,7 @@ export function MetaFormsCreateView() {
                 <DialogContent sx={{ px: 3, pb: 2, pt: 1 }}>
                     <TextField
                         fullWidth
-                        label="Lead From"
+                        label="Lead Source"
                         value={newLeadFromName}
                         onChange={(e) => setNewLeadFromName(e.target.value)}
                         required

@@ -50,8 +50,8 @@ export function LeadFromDialog({ open, onClose, onSuccess, currentLeadFrom }: Pr
 
   const handleSubmit = async () => {
     if (!leadFrom.trim()) {
-      setError('Lead From');
-      setSnackbar({ open: true, message: 'Lead From is required', severity: 'error' });
+      setError('Lead Source');
+      setSnackbar({ open: true, message: 'Lead Source is required', severity: 'error' });
       return;
     }
 
@@ -95,7 +95,7 @@ export function LeadFromDialog({ open, onClose, onSuccess, currentLeadFrom }: Pr
       }}
     >
       <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="h6">{currentLeadFrom ? 'Edit Lead From' : 'New Lead From'}</Typography>
+        <Typography variant="h6">{currentLeadFrom ? 'Edit Lead Source' : 'New Lead Source'}</Typography>
         <IconButton
           aria-label="close"
           onClick={onClose}
@@ -120,14 +120,14 @@ export function LeadFromDialog({ open, onClose, onSuccess, currentLeadFrom }: Pr
           <TextField
             required
             fullWidth
-            label="Lead From"
+            label="Lead Source"
             value={leadFrom}
             onChange={(e) => {
               setLeadFrom(e.target.value);
-              if (error === 'Lead From') setError('');
+              if (error === 'Lead Source') setError('');
             }}
-            error={error === 'Lead From'}
-            helperText={error === 'Lead From' ? 'Lead From is required' : ''}
+            error={error === 'Lead Source'}
+            helperText={error === 'Lead Source' ? 'Lead Source is required' : ''}
             disabled={loading}
             placeholder="e.g. Google"
           />

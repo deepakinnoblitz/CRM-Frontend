@@ -1135,7 +1135,7 @@ export function LeadDetailsView() {
                                                 <DetailItem label="Enquiry Date & Time" value={lead.enquiry_date_time} icon={<FaListCheck size={13} />} />
                                                 <DetailItem label="Response Date & Time" value={lead.response_date_time} icon={<FaListCheck size={13} />} />
                                                 <DetailItem label="Requirement Notes" value={lead.requirement_notes} icon={<FaLightbulb size={13} />} />
-                                                <DetailItem label="Leads From" value={lead.leads_from} icon={<FaGlobe size={13} />} />
+                                                <DetailItem label="Lead Source" value={lead.leads_from} icon={<FaGlobe size={13} />} />
                                                 <DetailItem label="GSTIN" value={lead.gstin} icon={<FaListCheck size={13} />} />
                                             </Box>
                                         </Box>

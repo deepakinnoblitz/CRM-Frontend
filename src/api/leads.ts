@@ -161,7 +161,7 @@ export async function createLeadFrom(name: string) {
         })
     });
     const json = await res.json();
-    if (!res.ok) throw new Error(handleFrappeError(json, "Failed to create Lead From"));
+    if (!res.ok) throw new Error(handleFrappeError(json, "Failed to create Lead Source"));
     return json.message;
 }
 

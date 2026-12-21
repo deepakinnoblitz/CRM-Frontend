@@ -509,7 +509,7 @@ export function LeadView() {
       setLeadsFromOptions(prev => [...prev, newLeadFromName.trim()]);
       setLeadsFrom(newLeadFromName.trim());
       setCreateLeadFromOpen(false);
-      setSnackbar({ open: true, message: 'Lead From created successfully', severity: 'success' });
+      setSnackbar({ open: true, message: 'Lead Source created successfully', severity: 'success' });
     } catch (err: any) {
       console.error(err);
       const friendlyMsg = getFriendlyErrorMessage(err);
@@ -534,7 +534,7 @@ export function LeadView() {
     }
     if (!leadsFrom) {
       newErrors.leadsFrom = true;
-      missingFields.push('Leads From');
+      missingFields.push('Lead Source');
     }
     const primaryPhone = phoneNumbers[0]?.phone;
     if (!primaryPhone || !primaryPhone.trim()) {
@@ -974,7 +974,7 @@ export function LeadView() {
                   } else if (inputValue === '') {
                     filtered.push({
                       inputValue: '',
-                      label: '+ Create Lead From',
+                      label: '+ Create Lead Source',
                       isNew: true,
                     });
                   }
@@ -1005,7 +1005,7 @@ export function LeadView() {
                         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ py: 0.5 }}>
                           <Iconify icon={"solar:add-circle-bold" as any} width={24} />
                           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Lead From'}
+                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Lead Source'}
                           </Typography>
                         </Stack>
                       ) : (
@@ -1017,10 +1017,10 @@ export function LeadView() {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Leads From"
+                    label="Lead Source"
                     required
                     error={!!validationErrors.leadsFrom}
-                    helperText={validationErrors.leadsFrom ? 'Leads From is required' : ''}
+                    helperText={validationErrors.leadsFrom ? 'Lead Source is required' : ''}
                   />
                 )}
               />
@@ -1611,7 +1611,7 @@ export function LeadView() {
                     { id: 'phone_number', label: 'Phone', width: 180, minWidth: 160 },
                     { id: 'workflow_state', label: 'Status' },
                     { id: 'company_name', label: 'Company', width: 260, minWidth: 240 },
-                    { id: 'leads_from', label: 'Leads From', minWidth: 120 },
+                    { id: 'leads_from', label: 'Lead Source', minWidth: 120 },
                     { id: 'country', label: 'Country' },
                     {
                       id: 'actions',
@@ -1938,7 +1938,7 @@ export function LeadView() {
         }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, pb: 2 }}>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>Create Lead From</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 600 }}>Create Lead Source</Typography>
           <IconButton
             onClick={() => !creatingLeadFrom && setCreateLeadFromOpen(false)}
             sx={{ color: 'text.secondary' }}
@@ -1949,7 +1949,7 @@ export function LeadView() {
         <DialogContent sx={{ px: 3, pb: 2, pt: 1 }}>
           <TextField
             fullWidth
-            label="Lead From"
+            label="Lead Source"
             value={newLeadFromName}
             onChange={(e) => setNewLeadFromName(e.target.value)}
             required
