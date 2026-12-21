@@ -1,5 +1,6 @@
 import { IoList } from 'react-icons/io5';
 import { useSearchParams } from 'react-router-dom';
+import { IoMdCloudDownload } from 'react-icons/io';
 import { TbLayoutKanbanFilled } from 'react-icons/tb';
 import { useState, useEffect, useCallback } from 'react';
 
@@ -47,6 +48,7 @@ import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { EmptyContent } from 'src/components/empty-content';
 import { ConfirmDialog } from 'src/components/confirm-dialog';
+import { DataImportDialog } from 'src/components/data-import/data-import-dialog';
 
 import { TableNoData } from 'src/sections/lead/table-no-data';
 import { TableEmptyRows } from 'src/sections/lead/table-empty-rows';
@@ -94,6 +96,7 @@ export function TenderListView() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('modified_desc');
   const [openFilters, setOpenFilters] = useState(false);
+  const [openImport, setOpenImport] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>(urlStatus || 'all');
   const [portalFilter, setPortalFilter] = useState<string>('all');
   const [portals, setPortals] = useState<TenderSource[]>([]);
@@ -271,6 +274,15 @@ export function TenderListView() {
               Kanban View
             </Button>
           </Box>
+
+          <Button
+            variant="contained"
+            startIcon={<IoMdCloudDownload size={20} />}
+            onClick={() => setOpenImport(true)}
+            sx={{ bgcolor: '#02c281', color: 'common.white', '&:hover': { bgcolor: '#029f69' } }}
+          >
+            Import
+          </Button>
 
           <Button
             variant="contained"
@@ -655,6 +667,14 @@ export function TenderListView() {
           </Button>
         </DialogActions>
       </Dialog>
+
+      <DataImportDialog
+        doctype="Tender"
+        title="Import Tenders"
+        open={openImport}
+        onClose={() => setOpenImport(false)}
+        onRefresh={loadTenders}
+      />
 
       <Snackbar
         open={snackbar.open}
