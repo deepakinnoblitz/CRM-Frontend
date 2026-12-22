@@ -1,5 +1,6 @@
 import type { CardProps } from '@mui/material/Card';
 
+import { useState, useEffect } from 'react';
 import { FaArrowRight } from 'react-icons/fa6';
 
 import Box from '@mui/material/Box';
@@ -7,7 +8,6 @@ import Card from '@mui/material/Card';
 import Stack from '@mui/material/Stack';
 import { alpha } from '@mui/material/styles';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
 
 import { fNumber } from 'src/utils/format-number';
 
@@ -82,6 +82,46 @@ export function HRKpiCard({
   ...other
 }: Props) {
   const palette = COLOR_MAP[colorVariant];
+  const [displayValue, setDisplayValue] = useState<string>('0');
+
+  useEffect(() => {
+    if (loading) {
+      setDisplayValue('0');
+      return undefined;
+    }
+
+    const isNumeric = typeof total === 'number';
+    const rawStr = String(total ?? 0);
+    const match = rawStr.match(/^([^\d.-]*)([\d,.-]+)(.*)$/);
+    const targetNum = isNumeric ? total : match ? parseFloat(match[2].replace(/,/g, '')) : NaN;
+    const prefix = !isNumeric && match ? match[1] : '';
+    const suffix = !isNumeric && match ? match[3] : '';
+
+    if (Number.isNaN(targetNum)) {
+      setDisplayValue(rawStr);
+      return undefined;
+    }
+
+    const duration = 500;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const animate = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      const current = Math.round(targetNum * eased);
+      setDisplayValue(`${prefix}${fNumber(current)}${suffix}`);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(animate);
+      } else {
+        setDisplayValue(isNumeric ? fNumber(targetNum) : rawStr);
+      }
+    };
+
+    rafId = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(rafId);
+  }, [loading, total]);
 
   return (
     <Card
@@ -178,21 +218,18 @@ export function HRKpiCard({
         </Stack>
 
         <Box>
-          {loading ? (
-            <CircularProgress size={28} sx={{ color: palette.accent, my: 0.75 }} />
-          ) : (
-            <Typography
-              sx={{
-                fontSize: { xs: '1.5rem', sm: '1.65rem' },
-                fontWeight: 800,
-                lineHeight: 1.15,
-                letterSpacing: '-0.02em',
-                color: '#1C252E',
-              }}
-            >
-              {typeof total === 'number' ? fNumber(total) : total}
-            </Typography>
-          )}
+          <Typography
+            sx={{
+              fontSize: { xs: '1.5rem', sm: '1.65rem' },
+              fontWeight: 800,
+              lineHeight: 1.15,
+              letterSpacing: '-0.02em',
+              fontVariantNumeric: 'tabular-nums',
+              color: '#1C252E',
+            }}
+          >
+            {displayValue}
+          </Typography>
         </Box>
 
         <Stack direction="row" alignItems="center" spacing={1} sx={{ flexWrap: 'wrap', gap: 0.5 }}>

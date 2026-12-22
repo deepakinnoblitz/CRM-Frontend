@@ -165,6 +165,8 @@ export const TaskReportPage = lazy(() => import('src/pages/reports/task-manager'
 export const SalarySlipReportPage = lazy(() => import('src/pages/reports/salary-slip'));
 export const ProposalReportPage = lazy(() => import('src/pages/reports/proposal'));
 export const ProspectsReportPage = lazy(() => import('src/pages/reports/prospects'));
+export const TenderReportPage = lazy(() => import('src/pages/reports/tender'));
+export const ProjectReportPage = lazy(() => import('src/pages/reports/project'));
 export const EmployeePage = lazy(() => import('src/pages/employee'));
 export const EmployeeDetailsPage = lazy(() => import('src/pages/employee/details'));
 export const AttendancePage = lazy(() => import('src/pages/attendance'));
@@ -614,6 +616,8 @@ export const routesSection: RouteObject[] = [
           { path: 'salary-slip', element: <RolePermissionGuard actionKey="report_salary_slip"><SalarySlipReportPage /></RolePermissionGuard> },
           { path: 'proposal', element: <RolePermissionGuard actionKey="report_proposal"><ProposalReportPage /></RolePermissionGuard> },
           { path: 'prospects', element: <RolePermissionGuard actionKey="report_prospects"><ProspectsReportPage /></RolePermissionGuard> },
+          { path: 'tender', element: <TenderReportPage /> },
+          { path: 'project', element: <ProjectReportPage /> },
         ],
       },
       { path: 'employee-evaluation', element: <RolePermissionGuard actionKey="employee_evaluation"><EmployeeEvaluationPage /></RolePermissionGuard> },

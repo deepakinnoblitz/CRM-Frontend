@@ -536,6 +536,14 @@ export const tenderNavData: NavItem[] = [
     path: '/tender-sources',
     icon: <IoMdFolderOpen size={18} />,
   },
+  {
+    title: 'Reports',
+    path: '/reports',
+    icon: <TbReport size={22} />,
+    children: [
+      { title: 'Tender Report', path: '/reports/tender' },
+    ],
+  },
 ];
 
 
@@ -818,6 +826,26 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     if (filteredPm && !mergedNav.some((i) => i.title === 'Project Management')) {
       const dashIdx = mergedNav.findIndex((i) => i.path === '/');
       mergedNav.splice(dashIdx >= 0 ? dashIdx + 1 : 0, 0, filteredPm);
+    }
+
+    const pmReportChildren = [
+      { title: 'Project Report', path: '/reports/project' },
+      { title: 'Task Report', path: '/reports/task-manager' },
+    ];
+    const existingReports = mergedNav.find((i) => i.title === 'Reports');
+    if (existingReports) {
+      const existingPaths = new Set((existingReports.children || []).map((c) => c.path));
+      const newChildren = pmReportChildren.filter((c) => !existingPaths.has(c.path));
+      if (newChildren.length > 0) {
+        existingReports.children = [...(existingReports.children || []), ...newChildren];
+      }
+    } else {
+      mergedNav.push({
+        title: 'Reports',
+        path: '/reports',
+        icon: <TbReport size={22} />,
+        children: pmReportChildren,
+      });
     }
   }
 

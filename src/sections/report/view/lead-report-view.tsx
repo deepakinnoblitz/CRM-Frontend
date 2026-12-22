@@ -405,11 +405,11 @@ export function LeadReportView() {
                     <Autocomplete
                         size="small"
                         sx={{ minWidth: 200 }}
-                        options={['All Leads From', ...leadsFromOptions]}
-                        getOptionLabel={(option) => option || 'All Leads From'}
-                        value={leadsFrom === 'all' || !leadsFrom ? 'All Leads From' : leadsFrom}
+                        options={['All Lead Sources', ...leadsFromOptions]}
+                        getOptionLabel={(option) => option || 'All Lead Sources'}
+                        value={leadsFrom === 'all' || !leadsFrom ? 'All Lead Sources' : leadsFrom}
                         onChange={(event, newValue) => {
-                            if (newValue === 'All Leads From' || !newValue) {
+                            if (newValue === 'All Lead Sources' || !newValue) {
                                 setLeadsFrom('all');
                             } else {
                                 setLeadsFrom(newValue);
@@ -418,7 +418,7 @@ export function LeadReportView() {
                         renderInput={(params) => (
                             <TextField
                                 {...params}
-                                placeholder="All Leads From"
+                                placeholder="All Lead Sources"
                                 sx={{
                                     '& .MuiOutlinedInput-root': {
                                         borderRadius: 1.5,
@@ -584,7 +584,7 @@ export function LeadReportView() {
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Company</TableCell>
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Phone</TableCell>
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Service</TableCell>
-                                        <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Leads From</TableCell>
+                                        <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Lead Source</TableCell>
                                         <TableCell sx={{ fontWeight: 700, color: 'text.secondary' }}>Owner</TableCell>
                                         <TableCell align="right" sx={{ fontWeight: 700, color: 'text.secondary', position: 'sticky', right: 0, bgcolor: '#f4f6f8', zIndex: 11 }}>Actions</TableCell>
                                     </TableRow>

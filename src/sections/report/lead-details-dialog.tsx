@@ -446,7 +446,7 @@ export function LeadDetailsDialog({ open, onClose, leadId, onEdit }: Props) {
                                         <DetailItem label="Email" value={lead.email} icon={<FaEnvelope size={13} />} />
                                         <DetailItem label="Phone" value={lead.phone_number} icon={<FaPhone size={13} />} />
                                         <DetailItem label="Service" value={lead.service} icon={<FaLightbulb size={13} />} color="info.main" />
-                                        <DetailItem label="Leads From" value={lead.leads_from} icon={<FaGlobe size={13} />} />
+                                        <DetailItem label="Lead Source" value={lead.leads_from} icon={<FaGlobe size={13} />} />
                                         <DetailItem label="GSTIN" value={lead.gstin} icon={<FaListCheck size={13} />} />
                                     </Box>
                                 </Box>
