@@ -13,7 +13,9 @@ import TableRow from '@mui/material/TableRow';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableHead from '@mui/material/TableHead';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
+import Autocomplete from '@mui/material/Autocomplete';
 import { alpha, useTheme } from '@mui/material/styles';
 import TableContainer from '@mui/material/TableContainer';
 import TablePagination from '@mui/material/TablePagination';
@@ -23,6 +25,7 @@ import { useRouter } from 'src/routes/hooks';
 
 import { fDate } from 'src/utils/format-time';
 
+import { getDoctypeList } from 'src/api/leads';
 import { type TaskManager, fetchTaskManagerList } from 'src/api/task-manager';
 import { type ProjectManagement, fetchProjectManagements } from 'src/api/project-management';
 
@@ -55,6 +58,8 @@ export function ProjectManagementDashboardSection() {
 
   const [loading, setLoading] = useState(true);
   const [rows, setRows] = useState<ProjectRowWithStats[]>([]);
+  const [categoryOptions, setCategoryOptions] = useState<string[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [filterTab, setFilterTab] = useState<'all' | 'ongoing' | 'deadline_near' | 'completed'>('all');
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -68,9 +73,14 @@ export function ProjectManagementDashboardSection() {
     Promise.all([
       fetchProjectManagements({ page: 1, page_size: 200 }),
       fetchTaskManagerList(),
+      getDoctypeList('Project Category', ['name', 'category_name']).catch(() => []),
     ])
-      .then(([projRes, tasks]) => {
+      .then(([projRes, tasks, cats]) => {
         if (!active) return;
+        const catNames = (cats || [])
+          .map((c: any) => c.category_name || c.name)
+          .filter(Boolean);
+        setCategoryOptions(Array.from(new Set(catNames)));
 
         const tasksByProject: Record<string, TaskManager[]> = {};
         tasks.forEach((t) => {
@@ -124,15 +134,20 @@ export function ProjectManagementDashboardSection() {
     return null;
   }
 
-  const ongoingCount = rows.filter((r) => r.status === 'Ongoing' || r.status === 'Open').length;
-  const deadlineNearCount = rows.filter((r) => r.isDeadlineNear).length;
-  const completedCount = rows.filter((r) => r.status === 'Completed').length;
+  const categoryRows =
+    selectedCategory === 'all'
+      ? rows
+      : rows.filter((r) => r.project_category === selectedCategory);
+
+  const ongoingCount = categoryRows.filter((r) => r.status === 'Ongoing' || r.status === 'Open').length;
+  const deadlineNearCount = categoryRows.filter((r) => r.isDeadlineNear).length;
+  const completedCount = categoryRows.filter((r) => r.status === 'Completed').length;
   const avgCompletion =
-    rows.length > 0
-      ? Math.round(rows.reduce((sum, r) => sum + Math.min(100, r.completedWeightage), 0) / rows.length)
+    categoryRows.length > 0
+      ? Math.round(categoryRows.reduce((sum, r) => sum + Math.min(100, r.completedWeightage), 0) / categoryRows.length)
       : 0;
 
-  const filteredRows = rows.filter((r) => {
+  const filteredRows = categoryRows.filter((r) => {
     if (filterTab === 'ongoing') return r.status === 'Ongoing' || r.status === 'Open';
     if (filterTab === 'deadline_near') return r.isDeadlineNear;
     if (filterTab === 'completed') return r.status === 'Completed';
@@ -165,15 +180,72 @@ export function ProjectManagementDashboardSection() {
             Track ongoing projects, upcoming deadlines, task weightages, and completion progress
           </Typography>
         </Box>
-        <Button
-          size="small"
-          variant="outlined"
-          endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={16} />}
-          onClick={() => router.push('/projects')}
-          sx={{ borderRadius: 1.5, fontWeight: 700 }}
-        >
-          View All Projects
-        </Button>
+        <Stack direction="row" alignItems="center" spacing={1.5} flexWrap="wrap">
+          <Autocomplete
+            size="small"
+            sx={{ minWidth: { xs: '100%', sm: 240 }, width: { sm: 240 } }}
+            options={['All Categories', ...categoryOptions]}
+            getOptionLabel={(opt) => opt || 'All Categories'}
+            value={selectedCategory === 'all' ? 'All Categories' : selectedCategory}
+            onChange={(_, val) => {
+              setSelectedCategory(!val || val === 'All Categories' ? 'all' : val);
+              setPage(0);
+            }}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                placeholder="All Categories"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    height: 40,
+                    borderRadius: 99,
+                    px: 1.5,
+                    color: 'text.primary',
+                    fontWeight: 500,
+                    fontSize: '0.875rem',
+                    bgcolor: 'common.white',
+                    '& fieldset': {
+                      borderColor: (t) => alpha(t.palette.grey[500], 0.32),
+                    },
+                    '&:hover': {
+                      bgcolor: 'background.neutral',
+                    },
+                    '&:hover fieldset': {
+                      borderColor: (t) => t.palette.grey[500],
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#08a3cd',
+                    },
+                    '& .MuiSvgIcon-root': {
+                      color: 'text.secondary',
+                    },
+                  },
+                }}
+              />
+            )}
+          />
+          <Button
+            size="small"
+            variant="outlined"
+            endIcon={<Iconify icon="eva:arrow-ios-forward-fill" width={16} />}
+            onClick={() => router.push('/projects')}
+            sx={{
+              height: 40,
+              px: 2.25,
+              borderRadius: 99,
+              fontWeight: 700,
+              color: '#08a3cd',
+              borderColor: alpha('#08a3cd', 0.35),
+              bgcolor: alpha('#08a3cd', 0.06),
+              '&:hover': {
+                bgcolor: alpha('#08a3cd', 0.12),
+                borderColor: '#08a3cd',
+              },
+            }}
+          >
+            View All Projects
+          </Button>
+        </Stack>
       </Stack>
 
       {/* Summary KPI Cards */}
@@ -237,7 +309,7 @@ export function ProjectManagementDashboardSection() {
           colorVariant="purple"
           icon={<FaChartColumn />}
           badgeIcon="solar:chart-2-bold-duotone"
-          badgeLabel={`${rows.length} Projects`}
+          badgeLabel={`${categoryRows.length} Projects`}
           subLabel="Overall progress"
           illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/pm-avg-completion.png`}
           onClick={() => {
@@ -264,7 +336,7 @@ export function ProjectManagementDashboardSection() {
               setPage(0);
             }}
           >
-            <Tab value="all" label={`All (${rows.length})`} />
+            <Tab value="all" label={`All (${categoryRows.length})`} />
             <Tab value="ongoing" label={`Ongoing (${ongoingCount})`} />
             <Tab value="deadline_near" label={`Deadline Near (${deadlineNearCount})`} />
             <Tab value="completed" label={`Completed (${completedCount})`} />

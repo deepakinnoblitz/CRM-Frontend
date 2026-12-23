@@ -50,7 +50,15 @@ export interface FetchProjectManagementParams {
   search?: string;
   sort_by?: string;
   filters?: {
+    client?: string;
+    client_name?: string;
+    project_category?: string;
     input_source?: string;
+    status?: string;
+    po_date_from?: string;
+    po_date_to?: string;
+    project_start_date?: string;
+    delivery_due_date?: string;
     bg_required?: string;
     ld_applicable?: string;
   };
@@ -60,8 +68,33 @@ export async function fetchProjectManagements(
   params: FetchProjectManagementParams
 ): Promise<{ data: ProjectManagement[]; total: number }> {
   const filters: any[] = [];
+  if (params.filters?.client && params.filters.client !== 'all') {
+    if (params.filters.client_name && (!params.search || !params.search.trim())) {
+      // Match either linked Contacts ID or typed client_name
+    } else {
+      filters.push(['Project Management', 'client', '=', params.filters.client]);
+    }
+  }
+  if (params.filters?.project_category && params.filters.project_category !== 'all') {
+    filters.push(['Project Management', 'project_category', '=', params.filters.project_category]);
+  }
   if (params.filters?.input_source && params.filters.input_source !== 'all') {
     filters.push(['Project Management', 'input_source', '=', params.filters.input_source]);
+  }
+  if (params.filters?.status && params.filters.status !== 'all') {
+    filters.push(['Project Management', 'status', '=', params.filters.status]);
+  }
+  if (params.filters?.po_date_from) {
+    filters.push(['Project Management', 'po_date', '>=', params.filters.po_date_from]);
+  }
+  if (params.filters?.po_date_to) {
+    filters.push(['Project Management', 'po_date', '<=', params.filters.po_date_to]);
+  }
+  if (params.filters?.project_start_date) {
+    filters.push(['Project Management', 'project_start_date', '>=', params.filters.project_start_date]);
+  }
+  if (params.filters?.delivery_due_date) {
+    filters.push(['Project Management', 'delivery_due_date', '<=', params.filters.delivery_due_date]);
   }
   if (params.filters?.bg_required && params.filters.bg_required !== 'all') {
     filters.push(['Project Management', 'bg_required', '=', params.filters.bg_required]);
@@ -71,6 +104,10 @@ export async function fetchProjectManagements(
   }
 
   const orFilters: any[] = [];
+  if (params.filters?.client && params.filters.client !== 'all' && params.filters.client_name && (!params.search || !params.search.trim())) {
+    orFilters.push(['Project Management', 'client', '=', params.filters.client]);
+    orFilters.push(['Project Management', 'client_name', '=', params.filters.client_name]);
+  }
   if (params.search && params.search.trim()) {
     const q = `%${params.search.trim()}%`;
     orFilters.push(['Project Management', 'project_name', 'like', q]);
