@@ -1,3 +1,5 @@
+import type { Dayjs } from 'dayjs';
+
 import { useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
@@ -18,13 +20,17 @@ import TableHead from '@mui/material/TableHead';
 import TextField from '@mui/material/TextField';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
+import Autocomplete from '@mui/material/Autocomplete';
 import TableContainer from '@mui/material/TableContainer';
 import TablePagination from '@mui/material/TablePagination';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 import { useRouter } from 'src/routes/hooks';
 
 import { fDate } from 'src/utils/format-time';
 
+import { getDoctypeList } from 'src/api/leads';
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
   type ProjectManagement,
@@ -37,6 +43,7 @@ import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
 import { EmptyContent } from 'src/components/empty-content';
 import { ConfirmDialog } from 'src/components/confirm-dialog';
+import { DateRangeField } from 'src/components/date-range-field';
 
 import { TableNoData } from 'src/sections/lead/table-no-data';
 import { TableEmptyRows } from 'src/sections/lead/table-empty-rows';
@@ -62,7 +69,16 @@ export function ProjectListView() {
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('modified_desc');
   const [openFilters, setOpenFilters] = useState(false);
+  const [clientOptions, setClientOptions] = useState<any[]>([]);
+  const [categoryOptions, setCategoryOptions] = useState<any[]>([]);
+  const [clientFilter, setClientFilter] = useState<string>('all');
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [inputSourceFilter, setInputSourceFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [poDateFrom, setPoDateFrom] = useState<Dayjs | null>(null);
+  const [poDateTo, setPoDateTo] = useState<Dayjs | null>(null);
+  const [startDateFilter, setStartDateFilter] = useState<Dayjs | null>(null);
+  const [endDateFilter, setEndDateFilter] = useState<Dayjs | null>(null);
   const [bgFilter, setBgFilter] = useState<string>('all');
   const [ldFilter, setLdFilter] = useState<string>('all');
   const [confirmDelete, setConfirmDelete] = useState<{ open: boolean; id: string | null }>({
@@ -75,16 +91,30 @@ export function ProjectListView() {
     severity: 'success',
   });
 
+  useEffect(() => {
+    getDoctypeList('Contacts', ['name', 'first_name']).then(setClientOptions).catch(console.error);
+    getDoctypeList('Project Category', ['name', 'category_name']).then(setCategoryOptions).catch(console.error);
+  }, []);
+
   const loadProjects = useCallback(async () => {
     try {
       setLoading(true);
+      const selectedClientObj = clientOptions.find((c) => c.name === clientFilter);
       const res = await fetchProjectManagements({
         page: page + 1,
         page_size: rowsPerPage,
         search,
         sort_by: sortBy,
         filters: {
+          client: clientFilter,
+          client_name: selectedClientObj?.first_name || undefined,
+          project_category: categoryFilter,
           input_source: inputSourceFilter,
+          status: statusFilter,
+          po_date_from: poDateFrom ? poDateFrom.format('YYYY-MM-DD') : undefined,
+          po_date_to: poDateTo ? poDateTo.format('YYYY-MM-DD') : undefined,
+          project_start_date: startDateFilter ? startDateFilter.format('YYYY-MM-DD') : undefined,
+          delivery_due_date: endDateFilter ? endDateFilter.format('YYYY-MM-DD') : undefined,
           bg_required: bgFilter,
           ld_applicable: ldFilter,
         },
@@ -96,16 +126,49 @@ export function ProjectListView() {
     } finally {
       setLoading(false);
     }
-  }, [page, rowsPerPage, search, sortBy, inputSourceFilter, bgFilter, ldFilter]);
+  }, [
+    page,
+    rowsPerPage,
+    search,
+    sortBy,
+    clientFilter,
+    clientOptions,
+    categoryFilter,
+    inputSourceFilter,
+    statusFilter,
+    poDateFrom,
+    poDateTo,
+    startDateFilter,
+    endDateFilter,
+    bgFilter,
+    ldFilter,
+  ]);
 
   useEffect(() => {
     loadProjects();
   }, [loadProjects]);
 
-  const canReset = inputSourceFilter !== 'all' || bgFilter !== 'all' || ldFilter !== 'all';
+  const canReset =
+    clientFilter !== 'all' ||
+    categoryFilter !== 'all' ||
+    inputSourceFilter !== 'all' ||
+    statusFilter !== 'all' ||
+    Boolean(poDateFrom) ||
+    Boolean(poDateTo) ||
+    Boolean(startDateFilter) ||
+    Boolean(endDateFilter) ||
+    bgFilter !== 'all' ||
+    ldFilter !== 'all';
 
   const handleResetFilters = () => {
+    setClientFilter('all');
+    setCategoryFilter('all');
     setInputSourceFilter('all');
+    setStatusFilter('all');
+    setPoDateFrom(null);
+    setPoDateTo(null);
+    setStartDateFilter(null);
+    setEndDateFilter(null);
     setBgFilter('all');
     setLdFilter('all');
     setPage(0);
@@ -368,70 +431,182 @@ export function ProjectListView() {
         </Box>
 
         <Scrollbar>
-          <Stack spacing={3} sx={{ p: 3 }}>
-            <Stack spacing={1.5}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                Input Source
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                value={inputSourceFilter}
-                onChange={(e) => {
-                  setInputSourceFilter(e.target.value);
-                  setPage(0);
-                }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
-              >
-                <MenuItem value="all">All Sources</MenuItem>
-                <MenuItem value="Sales Order">Sales Order</MenuItem>
-                <MenuItem value="Won Tender">Won Tender</MenuItem>
-              </TextField>
-            </Stack>
+          <LocalizationProvider dateAdapter={AdapterDayjs}>
+            <Stack spacing={2.5} sx={{ p: 3 }}>
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  Client
+                </Typography>
+                <Autocomplete
+                  size="small"
+                  options={[{ name: 'all', first_name: 'All Clients' }, ...clientOptions]}
+                  getOptionLabel={(opt) => opt.first_name || opt.name || ''}
+                  value={
+                    clientFilter === 'all'
+                      ? { name: 'all', first_name: 'All Clients' }
+                      : clientOptions.find((c) => c.name === clientFilter) || null
+                  }
+                  onChange={(_, val) => {
+                    setClientFilter(val?.name || 'all');
+                    setPage(0);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="All Clients"
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
+                    />
+                  )}
+                />
+              </Stack>
 
-            <Stack spacing={1.5}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                BG Required
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                value={bgFilter}
-                onChange={(e) => {
-                  setBgFilter(e.target.value);
-                  setPage(0);
-                }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
-              >
-                <MenuItem value="all">All</MenuItem>
-                <MenuItem value="Yes">Yes</MenuItem>
-                <MenuItem value="No">No</MenuItem>
-              </TextField>
-            </Stack>
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  Project Category
+                </Typography>
+                <Autocomplete
+                  size="small"
+                  options={[{ name: 'all', category_name: 'All Categories' }, ...categoryOptions]}
+                  getOptionLabel={(opt) => opt.category_name || opt.name || ''}
+                  value={
+                    categoryFilter === 'all'
+                      ? { name: 'all', category_name: 'All Categories' }
+                      : categoryOptions.find((c) => c.name === categoryFilter) || null
+                  }
+                  onChange={(_, val) => {
+                    setCategoryFilter(val?.name || 'all');
+                    setPage(0);
+                  }}
+                  renderInput={(params) => (
+                    <TextField
+                      {...params}
+                      placeholder="All Categories"
+                      sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
+                    />
+                  )}
+                />
+              </Stack>
 
-            <Stack spacing={1.5}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                LD Applicable
-              </Typography>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                value={ldFilter}
-                onChange={(e) => {
-                  setLdFilter(e.target.value);
-                  setPage(0);
-                }}
-                sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
-              >
-                <MenuItem value="all">All</MenuItem>
-                <MenuItem value="Yes">Yes</MenuItem>
-                <MenuItem value="No">No</MenuItem>
-              </TextField>
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  Input Source
+                </Typography>
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  value={inputSourceFilter}
+                  onChange={(e) => {
+                    setInputSourceFilter(e.target.value);
+                    setPage(0);
+                  }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
+                >
+                  <MenuItem value="all">All Sources</MenuItem>
+                  <MenuItem value="Sales Order">Sales Order</MenuItem>
+                  <MenuItem value="Won Tender">Won Tender</MenuItem>
+                </TextField>
+              </Stack>
+
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  Status
+                </Typography>
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  value={statusFilter}
+                  onChange={(e) => {
+                    setStatusFilter(e.target.value);
+                    setPage(0);
+                  }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
+                >
+                  <MenuItem value="all">All Statuses</MenuItem>
+                  <MenuItem value="Open">Open</MenuItem>
+                  <MenuItem value="Ongoing">Ongoing</MenuItem>
+                  <MenuItem value="On Hold">On Hold</MenuItem>
+                  <MenuItem value="Completed">Completed</MenuItem>
+                  <MenuItem value="Cancelled">Cancelled</MenuItem>
+                </TextField>
+              </Stack>
+
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  PO Date Range
+                </Typography>
+                <DateRangeField
+                  placeholder="Select PO date range"
+                  startDate={poDateFrom}
+                  endDate={poDateTo}
+                  onChange={(start, end) => {
+                    setPoDateFrom(start);
+                    setPoDateTo(end);
+                    setPage(0);
+                  }}
+                />
+              </Stack>
+
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  Project Start / End Date
+                </Typography>
+                <DateRangeField
+                  placeholder="Select project date range"
+                  startDate={startDateFilter}
+                  endDate={endDateFilter}
+                  onChange={(start, end) => {
+                    setStartDateFilter(start);
+                    setEndDateFilter(end);
+                    setPage(0);
+                  }}
+                />
+              </Stack>
+
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  BG Required
+                </Typography>
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  value={bgFilter}
+                  onChange={(e) => {
+                    setBgFilter(e.target.value);
+                    setPage(0);
+                  }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
+                >
+                  <MenuItem value="all">All</MenuItem>
+                  <MenuItem value="Yes">Yes</MenuItem>
+                  <MenuItem value="No">No</MenuItem>
+                </TextField>
+              </Stack>
+
+              <Stack spacing={1}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
+                  LD Applicable
+                </Typography>
+                <TextField
+                  select
+                  fullWidth
+                  size="small"
+                  value={ldFilter}
+                  onChange={(e) => {
+                    setLdFilter(e.target.value);
+                    setPage(0);
+                  }}
+                  sx={{ '& .MuiOutlinedInput-root': { borderRadius: 1.5, bgcolor: 'background.neutral' } }}
+                >
+                  <MenuItem value="all">All</MenuItem>
+                  <MenuItem value="Yes">Yes</MenuItem>
+                  <MenuItem value="No">No</MenuItem>
+                </TextField>
+              </Stack>
             </Stack>
-          </Stack>
+          </LocalizationProvider>
         </Scrollbar>
 
         <Box sx={{ p: 2.5, borderTop: '1px solid', borderColor: 'divider', bgcolor: 'background.neutral', mt: 'auto' }}>
