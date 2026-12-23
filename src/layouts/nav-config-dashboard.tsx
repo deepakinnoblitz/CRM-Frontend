@@ -49,6 +49,8 @@ export const projectManagementNavItem: NavItem = {
   children: [
     { title: 'Project', path: '/projects' },
     { title: 'Task List', path: '/task-manager?view=all' },
+    { title: 'Clients', path: '/contacts' },
+    { title: 'Company', path: '/accounts' },
   ],
 };
 
@@ -845,6 +847,22 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
         path: '/reports',
         icon: <TbReport size={22} />,
         children: pmReportChildren,
+      });
+    }
+
+    const pmMasterChild = { title: 'Project Category', path: '/master/project-category' };
+    const existingMasters = mergedNav.find((i) => i.title === 'Masters');
+    if (existingMasters) {
+      const existingMasterPaths = new Set((existingMasters.children || []).map((c) => c.path));
+      if (!existingMasterPaths.has(pmMasterChild.path)) {
+        existingMasters.children = [...(existingMasters.children || []), pmMasterChild];
+      }
+    } else {
+      mergedNav.push({
+        title: 'Masters',
+        path: '/master',
+        icon: <IoMdFolderOpen size={20} />,
+        children: [pmMasterChild],
       });
     }
   }
