@@ -3,11 +3,10 @@ import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
-import Skeleton from '@mui/material/Skeleton';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
 
 import { usePresence } from 'src/hooks/use-presence';
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
@@ -29,7 +28,6 @@ import { DashboardEomCard } from '../dashboard-eom-card';
 import { MissingTimesheets } from '../missing-timesheets';
 import { HRTaskSummaryCards } from '../hr-task-summary-cards';
 import { PremiumWorkingHours } from '../premium-working-hours';
-import { TodayPresenceWidget } from '../today-presence-widget';
 import { PersonalityManagement } from '../personality-management';
 import { CalendarAttendanceChart } from '../calendar-attendance-chart';
 
@@ -37,6 +35,7 @@ import { CalendarAttendanceChart } from '../calendar-attendance-chart';
 
 export function EmployeeDashboardView() {
     const { user } = useAuth();
+    const { setProjectOverviewSlot } = useDashboardView();
     const { status: currentStatus } = usePresence();
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState<EmployeeDashboardData | null>(null);
@@ -127,6 +126,8 @@ export function EmployeeDashboardView() {
             <Typography variant="h4" sx={{ mb: { xs: 3, md: 2 } }}>
                 Hi, {data.employee_name || user?.full_name || 'Employee'}, Welcome back 👋
             </Typography>
+
+            <div ref={setProjectOverviewSlot} />
 
 
             <DashboardEomCard />

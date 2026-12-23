@@ -7,7 +7,7 @@ import { LeadFromView } from 'src/sections/master/lead-from';
 export default function LeadFromPage() {
   return (
     <>
-      <title>{`Lead From - ${CONFIG.appName}`}</title>
+      <title>{`Lead Source - ${CONFIG.appName}`}</title>
 
       <LeadFromView />
     </>

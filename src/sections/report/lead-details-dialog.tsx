@@ -409,34 +409,6 @@ export function LeadDetailsDialog({ open, onClose, leadId, onEdit }: Props) {
                                             </Typography>
                                         </Stack>
                                     )}
-                                    {lead.leads_type && (
-                                        <Stack
-                                            direction="row"
-                                            alignItems="center"
-                                            spacing={1}
-                                            sx={{
-                                                px: 2,
-                                                py: 0.75,
-                                                borderRadius: 50,
-                                                bgcolor: '#ffffff',
-                                                boxShadow: (themeVar) => `0 2px 8px ${alpha(themeVar.palette.grey[500], 0.08)}`,
-                                                border: (themeVar) => `1px solid ${alpha(themeVar.palette.grey[500], 0.06)}`,
-                                            }}
-                                        >
-                                            <HiOutlineTag size={15} style={{ color: '#23a198' }} />
-                                            <Typography
-                                                variant="caption"
-                                                sx={{
-                                                    fontWeight: 700,
-                                                    color: '#23a198',
-                                                    fontSize: '12px',
-                                                    whiteSpace: 'nowrap',
-                                                }}
-                                            >
-                                                {lead.leads_type}
-                                            </Typography>
-                                        </Stack>
-                                    )}
                                 </Stack>
                             </Box>
 
@@ -474,8 +446,7 @@ export function LeadDetailsDialog({ open, onClose, leadId, onEdit }: Props) {
                                         <DetailItem label="Email" value={lead.email} icon={<FaEnvelope size={13} />} />
                                         <DetailItem label="Phone" value={lead.phone_number} icon={<FaPhone size={13} />} />
                                         <DetailItem label="Service" value={lead.service} icon={<FaLightbulb size={13} />} color="info.main" />
-                                        <DetailItem label="Leads Type" value={lead.leads_type} icon={<FaTag size={13} />} />
-                                        <DetailItem label="Leads From" value={lead.leads_from} icon={<FaGlobe size={13} />} />
+                                        <DetailItem label="Lead Source" value={lead.leads_from} icon={<FaGlobe size={13} />} />
                                         <DetailItem label="GSTIN" value={lead.gstin} icon={<FaListCheck size={13} />} />
                                     </Box>
                                 </Box>

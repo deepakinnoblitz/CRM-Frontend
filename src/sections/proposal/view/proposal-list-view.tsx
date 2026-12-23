@@ -1,4 +1,5 @@
 import { IoList } from "react-icons/io5";
+import { useSearchParams } from 'react-router-dom';
 import { TbLayoutKanbanFilled } from "react-icons/tb";
 import { useState, useEffect, useCallback } from 'react';
 
@@ -76,6 +77,8 @@ export function ProposalListView({ hideTitle, prospectId }: Props) {
     const { user } = useAuth();
     const table = useProposalTable();
     const router = useRouter();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const urlStatus = searchParams.get('status');
 
     const hasCustomPerms = user?.permissions?.custom_permissions_assigned && user?.permissions?.actions?.proposal;
     const displayCreate = hasCustomPerms ? !!user?.permissions?.actions?.proposal?.create : true;
@@ -96,10 +99,16 @@ export function ProposalListView({ hideTitle, prospectId }: Props) {
     const [openFilters, setOpenFilters] = useState(false);
     const [filters, setFilters] = useState({
         lead: 'all',
-        status: 'all',
+        status: urlStatus || 'all',
         proposal_date: '',
         ...(prospectId ? { prospect: prospectId } : {}),
     });
+
+    useEffect(() => {
+        if (urlStatus) {
+            setFilters((prev) => (prev.status === urlStatus ? prev : { ...prev, status: urlStatus }));
+        }
+    }, [urlStatus]);
     const [ProposalviewMode, setProposalViewMode] = useState<'proposallist' | 'proposalkanban'>('proposallist');
     const [leadOptions, setLeadOptions] = useState<any[]>([]);
 
@@ -133,6 +142,9 @@ export function ProposalListView({ hideTitle, prospectId }: Props) {
             proposal_date: '',
             ...(prospectId ? { prospect: prospectId } : {}),
         });
+        if (urlStatus) {
+            setSearchParams({});
+        }
         table.onResetPage();
     };
 

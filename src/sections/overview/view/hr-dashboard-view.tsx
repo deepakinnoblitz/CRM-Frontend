@@ -1,43 +1,44 @@
-import { FaUsers } from "react-icons/fa6";
 import { useState, useEffect } from 'react';
 import { GrDocumentUser } from "react-icons/gr";
 import { HiOutlineDocumentText } from "react-icons/hi2";
+import { FaUsers, FaReceipt, FaUserCheck, FaUserXmark } from "react-icons/fa6";
 
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Typography from '@mui/material/Typography';
-import CircularProgress from '@mui/material/CircularProgress';
+
+import { useRouter } from 'src/routes/hooks';
+
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
 
 import { DashboardContent } from 'src/layouts/dashboard';
 import {
+    fetchMonthHolidays,
     fetchAttendanceStats,
-    fetchUpcomingRenewals,
     fetchHRDashboardData,
-    fetchMissingAttendanceChartData,
+    fetchUpcomingRenewals,
     fetchWeeklyPresentChartData,
-    fetchWeeklyPresentAbsentChartData,
-    fetchMonthHolidays
+    fetchMissingAttendanceChartData,
+    fetchWeeklyPresentAbsentChartData
 } from 'src/api/dashboard';
 
 import { Loader } from 'src/components/loader';
-import { Iconify } from 'src/components/iconify';
 
 import { useAuth } from 'src/auth/auth-context';
 
+import { HRKpiCard } from '../hr-kpi-card';
 import { HRCalendar } from '../hr-calendar';
 import { HRAnnouncements } from '../hr-announcements';
-import { HRSummaryWidget } from '../hr-summary-widget';
 import { HRDashboardTable } from '../hr-dashboard-table';
 import { DashboardEomCard } from '../dashboard-eom-card';
-import { WeeklyPresentChart } from '../weekly-present-chart';
-import { HRTaskSummaryCards } from '../hr-task-summary-cards';
-import { MissingAttendanceChart } from '../missing-attendance-chart';
 import { WeeklyPresentAbsentChart } from '../weekly-present-absent-chart';
 
 // ----------------------------------------------------------------------
 
 export function HRDashboardView() {
+    const router = useRouter();
     const { user } = useAuth();
+    const { setProjectOverviewSlot } = useDashboardView();
     const [loading, setLoading] = useState(true);
     const [chartLoading, setChartLoading] = useState(false);
     const [data, setData] = useState<any>({
@@ -45,7 +46,11 @@ export function HRDashboardView() {
         total_employees: 0,
         pending_leaves: 0,
         pending_request: 0,
+        pending_reimbursements: 0,
         present_today: 0,
+        absent_today: 0,
+        attendance_source: 'Attendance',
+        today_is_holiday: false,
         missing_attendance: 0,
         todays_leaves: [],
         todays_birthdays: [],
@@ -91,7 +96,6 @@ export function HRDashboardView() {
                     ...hrData,
                     holidays,
                     renewals,
-                    present_today: stats?.present || 0,
                     missing_attendance: stats?.missing || 0,
                     missing_attendance_chart: missingAttendanceChart,
                     weekly_present_chart: weeklyPresentChart,
@@ -161,11 +165,21 @@ export function HRDashboardView() {
 
     const isHrOnlyWithTaskAccess = !hasCrmOrSalesRole && user?.roles?.some((role: string) => role.toLowerCase().includes('task manager'));
 
+    const attendanceSource = data.attendance_source || 'Attendance';
+    const attendanceRoute = attendanceSource === 'Daily Log' ? '/daily-log' : '/attendance';
+    const totalEmployees = data.total_employees || 0;
+    const presentToday = data.present_today || 0;
+    const absentToday = data.absent_today || 0;
+    const presentPct = totalEmployees > 0 ? Math.round((presentToday / totalEmployees) * 100) : 0;
+    const absentPct = totalEmployees > 0 ? Math.round((absentToday / totalEmployees) * 100) : 0;
+
     return (
         <DashboardContent maxWidth="xl">
             <Typography variant="h4" sx={{ mb: { xs: 3, md: 2 }, mt: 3 }}>
                 Hi, {user?.full_name || 'HR User'}, Welcome back 👋
             </Typography>
+
+            <div ref={setProjectOverviewSlot} />
 
             <DashboardEomCard />
 
@@ -178,49 +192,95 @@ export function HRDashboardView() {
                     />
                 </Grid>
 
-                {/* Task Dashboard for CRM/Sales Roles */}
-                {hasCrmOrSalesRole && (
-                    <Grid size={{ xs: 12 }}>
-                        <HRTaskSummaryCards />
-                    </Grid>
-                )}
-
-                {/* Summary Widgets */}
+                {/* Summary Widgets - Row 1 */}
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
+                    <HRKpiCard
                         title="Total Employees"
-                        total={data.total_employees || 0}
+                        total={totalEmployees}
                         loading={loading}
+                        colorVariant="blue"
                         icon={<FaUsers />}
+                        badgeIcon="solar:users-group-rounded-bold"
+                        badgeLabel="Active"
+                        subLabel="Company directory"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-total-employees.png`}
+                        onClick={() => router.push('/employee')}
                     />
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
+                    <HRKpiCard
+                        title="Today Present"
+                        total={presentToday}
+                        loading={loading}
+                        colorVariant="emerald"
+                        icon={<FaUserCheck />}
+                        badgeIcon="solar:check-circle-bold"
+                        badgeLabel={`${presentPct}%`}
+                        subLabel={`via ${attendanceSource}`}
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-today-present.png`}
+                        onClick={() => router.push(attendanceRoute)}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                    <HRKpiCard
+                        title="Today Absent"
+                        total={absentToday}
+                        loading={loading}
+                        colorVariant="rose"
+                        icon={<FaUserXmark />}
+                        badgeIcon="solar:close-circle-bold"
+                        badgeLabel={data.today_is_holiday ? 'Holiday' : `${absentPct}%`}
+                        subLabel={`via ${attendanceSource}`}
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-today-absent.png`}
+                        onClick={() => router.push(attendanceRoute)}
+                    />
+                </Grid>
+
+                {/* Summary Widgets - Row 2 */}
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                    <HRKpiCard
                         title="Pending Leave Applications"
                         total={data.pending_leaves || 0}
-                        color="warning"
                         loading={loading}
+                        colorVariant="amber"
                         icon={<GrDocumentUser />}
+                        badgeIcon="solar:calendar-mark-bold"
+                        badgeLabel={`${data.pending_leaves || 0} Pending`}
+                        subLabel="Awaiting approval"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-pending-leaves.png`}
+                        onClick={() => router.push('/leaves')}
                     />
                 </Grid>
 
-                {/* <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
-                        title="Yesterday Missing Attendance"
-                        total={data.missing_attendance || 0}
-                        color="error"
-                        icon={<Iconify icon={"solar:close-circle-bold-duotone" as any} width={32} />}
-                    />
-                </Grid> */}
-
                 <Grid size={{ xs: 12, sm: 6, md: 4 }}>
-                    <HRSummaryWidget
+                    <HRKpiCard
                         title="Pending Request Applications"
                         total={data.pending_request || 0}
-                        color="info"
                         loading={loading}
+                        colorVariant="teal"
                         icon={<HiOutlineDocumentText />}
+                        badgeIcon="solar:document-text-bold"
+                        badgeLabel={`${data.pending_request || 0} Pending`}
+                        subLabel="Awaiting review"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-pending-requests.png`}
+                        onClick={() => router.push('/requests')}
+                    />
+                </Grid>
+
+                <Grid size={{ xs: 12, sm: 6, md: 4 }}>
+                    <HRKpiCard
+                        title="Pending Reimbursement"
+                        total={data.pending_reimbursements || 0}
+                        loading={loading}
+                        colorVariant="purple"
+                        icon={<FaReceipt />}
+                        badgeIcon="solar:wallet-money-bold"
+                        badgeLabel={`${data.pending_reimbursements || 0} Pending`}
+                        subLabel="Awaiting settlement"
+                        illustrationSrc={`${import.meta.env.BASE_URL}assets/icons/hr-pending-reimbursements.png`}
+                        onClick={() => router.push('/reimbursement-claims')}
                     />
                 </Grid>
 
@@ -252,13 +312,6 @@ export function HRDashboardView() {
                         data={data.weekly_present_chart}
                     />
                 </Grid> */}
-
-                {/* Task Dashboard for HR Only Role */}
-                {isHrOnlyWithTaskAccess && (
-                    <Grid size={{ xs: 12 }}>
-                        <HRTaskSummaryCards />
-                    </Grid>
-                )}
 
 
                 {/* Today's Leaves */}

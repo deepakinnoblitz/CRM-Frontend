@@ -17,6 +17,7 @@ import TableCell from '@mui/material/TableCell';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import DialogTitle from '@mui/material/DialogTitle';
+import Autocomplete from '@mui/material/Autocomplete';
 import DialogContent from '@mui/material/DialogContent';
 import DialogActions from '@mui/material/DialogActions';
 import TableContainer from '@mui/material/TableContainer';
@@ -469,9 +470,8 @@ export function JobApplicantsView() {
                 showIndex
                 headLabel={[
                   { id: 'applicant_name', label: 'Applicant Name' },
-                  { id: 'email_id', label: 'Email' },
-                  { id: 'phone_number', label: 'Phone' },
                   { id: 'job_title', label: 'Job Title' },
+                  { id: 'phone_number', label: 'Phone' },
                   { id: 'status', label: 'Status' },
                   { id: '', label: '' },
                 ]}
@@ -634,19 +634,21 @@ export function JobApplicantsView() {
                 value={formData.phone_number}
                 onChange={(e) => setFormData({ ...formData, phone_number: e.target.value })}
               />
-              <TextField
-                select
+              <Autocomplete
                 fullWidth
-                label="Job Opening"
-                value={formData.job_title}
-                onChange={(e) => setFormData({ ...formData, job_title: e.target.value })}
-              >
-                {jobOpenings.map((job) => (
-                  <MenuItem key={job.name} value={job.name}>
-                    {job.job_title || job.name}
-                  </MenuItem>
-                ))}
-              </TextField>
+                options={jobOpenings}
+                value={jobOpenings.find((job) => job.name === formData.job_title) || null}
+                getOptionLabel={(option) => option.job_title || option.name || ''}
+                isOptionEqualToValue={(option, val) => option.name === val.name}
+                onChange={(_, newValue) => setFormData({ ...formData, job_title: newValue?.name || '' })}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    label="Job Opening"
+                    placeholder="Search job opening..."
+                  />
+                )}
+              />
 
               <TextField
                 select

@@ -1,7 +1,8 @@
-import dayjs, { Dayjs } from 'dayjs';
+import type { Dayjs } from 'dayjs';
+
+import dayjs from 'dayjs';
 import { IoFilter } from "react-icons/io5";
 import React, { useState, useEffect } from 'react';
-import { IoMdArrowDropdown } from "react-icons/io";
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -17,13 +18,14 @@ import TableHead from '@mui/material/TableHead';
 import CardHeader from '@mui/material/CardHeader';
 import Typography from '@mui/material/Typography';
 import FormControl from '@mui/material/FormControl';
-import { useTheme, alpha } from '@mui/material/styles';
-import InputAdornment from '@mui/material/InputAdornment';
+import { alpha, useTheme } from '@mui/material/styles';
 import TableContainer from '@mui/material/TableContainer';
 import TablePagination from '@mui/material/TablePagination';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+
+import { useDashboardView } from 'src/hooks/dashboard-view-context';
 
 import { fCurrency } from 'src/utils/format-number';
 
@@ -67,6 +69,7 @@ const renderCurrency = (amount: any, symbolFontSize: string = '16px') => {
 export function CombinedDashboardView() {
     const theme = useTheme();
     const { user } = useAuth();
+    const { setProjectOverviewSlot } = useDashboardView();
     const [salesData, setSalesData] = useState<SalesDashboardData>({
         total_sales: 0,
         total_qty_sold: 0,
@@ -284,6 +287,8 @@ export function CombinedDashboardView() {
                     </FormControl>
                 </Stack>
             </Box>
+
+            <div ref={setProjectOverviewSlot} />
 
             <Grid container spacing={3}>
                 {/* Row 1: CRM Summary Widgets */}

@@ -15,8 +15,8 @@ import { Chart, useChart } from 'src/components/chart';
 
 // ----------------------------------------------------------------------
 
-type Props = CardProps & {
-  title: string;
+type Props = Omit<CardProps, 'title'> & {
+  title: React.ReactNode;
   total: number;
   percent: number;
   color?: PaletteColorKey;

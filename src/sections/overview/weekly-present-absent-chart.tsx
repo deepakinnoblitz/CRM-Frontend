@@ -144,7 +144,7 @@ export function WeeklyPresentAbsentChart({
             },
         },
         // Use CSS gradient via ApexCharts fill
-        colors: ['#38cb6e', '#f15757'],
+        colors: ['#00A76F', '#E11D48'],
         plotOptions: {
             bar: {
                 borderRadius: data.length > 15 ? 4 : 7,
@@ -166,7 +166,7 @@ export function WeeklyPresentAbsentChart({
             style: {
                 fontSize: '12px',
                 fontWeight: 900,
-                colors: ['#00A76F', '#FF5630'], // Matches bar series colors
+                colors: ['#00A76F', '#E11D48'], // Matches bar series colors
             },
             background: {
                 enabled: false,
@@ -239,7 +239,7 @@ export function WeeklyPresentAbsentChart({
                       <span style="font-size:13px;color:${text};font-weight:600;">Present &nbsp;<strong>${present}</strong></span>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;">
-                      <span style="width:10px;height:10px;border-radius:50%;background:#FF5630;display:inline-block;"></span>
+                      <span style="width:10px;height:10px;border-radius:50%;background:#E11D48;display:inline-block;"></span>
                       <span style="font-size:13px;color:${text};font-weight:600;">Absent &nbsp;<strong>${absent}</strong></span>
                     </div>
                   </div>
@@ -511,14 +511,14 @@ export function WeeklyPresentAbsentChart({
                     {[
                         {
                             label: 'Present',
-                            from: '#38cb6e',
-                            to: '#86EFAC',
+                            from: '#00A76F',
+                            to: '#6EE7B7',
                             count: totalPresent,
                         },
                         {
                             label: 'Absent',
-                            from: '#FF5630',
-                            to: '#FFB4A2',
+                            from: '#E11D48',
+                            to: '#FDA4AF',
                             count: totalAbsent,
                         },
                     ].map((item) => (
@@ -528,7 +528,7 @@ export function WeeklyPresentAbsentChart({
                                     width: 10,
                                     height: 10,
                                     borderRadius: '50%',
-                                    bgcolor: item.label === 'Present' ? '#38cb6e' : '#f15757',
+                                    bgcolor: item.label === 'Present' ? '#00A76F' : '#E11D48',
                                     flexShrink: 0,
                                     boxShadow: `0 2px 6px ${alpha(item.from, 0.4)}`,
                                 }}

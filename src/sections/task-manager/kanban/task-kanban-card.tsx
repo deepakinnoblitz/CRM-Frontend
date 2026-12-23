@@ -68,10 +68,15 @@ export default function TaskKanbanCard({
             task.priority === 'Medium' ? 'warning' : 'info';
 
     const { user } = useAuth();
+    const isManager =
+        user?.roles?.includes('Project Manager') ||
+        user?.roles?.includes('HR') ||
+        user?.roles?.includes('Administrator') ||
+        user?.roles?.includes('System Manager');
     const actionPerms = user?.permissions?.actions?.task_manager || user?.permissions?.actions?.tasks;
     const hasCustomPerms = user?.permissions?.custom_permissions_assigned && !!actionPerms;
-    const displayEdit = hasCustomPerms && actionPerms ? !!actionPerms?.edit : true;
-    const displayDelete = hasCustomPerms && actionPerms ? !!actionPerms?.delete : true;
+    const displayEdit = isManager && (hasCustomPerms && actionPerms ? !!actionPerms?.edit : true);
+    const displayDelete = isManager && (hasCustomPerms && actionPerms ? !!actionPerms?.delete : true);
 
     return (
         <Card

@@ -38,7 +38,7 @@ import { LeadTableToolbar } from '../../../lead/lead-table-toolbar';
 // ----------------------------------------------------------------------
 
 const TABLE_HEAD = [
-  { id: 'lead_from', label: 'Lead From' },
+  { id: 'lead_from', label: 'Lead Source' },
   { id: 'actions', label: 'Actions', align: 'right' },
 ];
 
@@ -123,7 +123,7 @@ export function LeadFromView() {
     if (confirmDelete.id) {
       try {
         await deleteLeadFrom(confirmDelete.id);
-        setSnackbar({ open: true, message: 'Lead From deleted successfully', severity: 'success' });
+        setSnackbar({ open: true, message: 'Lead Source deleted successfully', severity: 'success' });
         refetch();
       } catch (error: any) {
         setSnackbar({ open: true, message: error.message || 'Failed to delete', severity: 'error' });
@@ -146,7 +146,7 @@ export function LeadFromView() {
     <DashboardContent maxWidth={false} sx={{ mt: 2 }}>
       <Box display="flex" alignItems="center" mb={5}>
         <Typography variant="h4" flexGrow={1}>
-          Lead From
+          Lead Source
         </Typography>
         {canCreate && (
           <Button
@@ -155,7 +155,7 @@ export function LeadFromView() {
             onClick={handleOpenCreate}
             sx={{ bgcolor: '#08a3cd', color: 'common.white', '&:hover': { bgcolor: '#068fb3' } }}
           >
-            New Lead From
+            New Lead Source
           </Button>
         )}
       </Box>
@@ -168,7 +168,7 @@ export function LeadFromView() {
             setFilterName(event.target.value);
             setPage(0);
           }}
-          searchPlaceholder="Search Lead From..."
+          searchPlaceholder="Search Lead Source..."
           sortOptions={SORT_OPTIONS}
           sortBy={`${orderBy}_${order}`}
           onSortChange={handleSortChange}
@@ -214,7 +214,7 @@ export function LeadFromView() {
 
                     {empty && (
                       <MasterEmptyState
-                        masterName="Lead From"
+                        masterName="Lead Source"
                         colSpan={3}
                       />
                     )}
@@ -255,7 +255,7 @@ export function LeadFromView() {
           setSelectedLeadFrom(null);
           setSnackbar({
             open: true,
-            message: `Lead From ${selectedLeadFrom ? 'updated' : 'created'} successfully`,
+            message: `Lead Source ${selectedLeadFrom ? 'updated' : 'created'} successfully`,
             severity: 'success',
           });
           await refetch({

@@ -43,6 +43,8 @@ export interface Call {
     call_end_time?: string;
     outgoing_call_status: string;
     call_purpose?: string;
+    call_type?: string;
+    call_owner?: string;
 }
 
 export interface Meeting {
@@ -53,6 +55,8 @@ export interface Meeting {
     from: string;
     to?: string;
     outgoing_call_status: string;
+    meeting_type?: string;
+    meeting_owner?: string;
     meeting_venue?: string;
     location?: string;
 }
@@ -60,6 +64,7 @@ export interface Meeting {
 export interface TodayActivities {
     calls: Call[];
     meetings: Meeting[];
+    proposal_followups?: Call[];
 }
 
 export async function fetchDashboardStats(start_date?: string, end_date?: string): Promise<DashboardStats> {
@@ -158,13 +163,58 @@ export interface HRDashboardData {
     announcements: Array<{ title: string; message: string; posting_date: string }>;
     total_employees: number;
     pending_leaves: number;
+    pending_request: number;
+    pending_reimbursements: number;
     present_today: number;
+    absent_today: number;
+    attendance_source: 'Attendance' | 'Daily Log';
+    today_is_holiday?: boolean;
     missing_attendance: number;
     todays_leaves: Array<{ employee_name: string; employee: string }>;
     todays_birthdays: Array<{ employee_name: string; employee: string }>;
     holidays: Array<{ date: string; description: string }>;
     pending_leaves_list: Array<{ name: string; employee_name: string; leave_type: string; from_date: string; to_date: string; total_days: number }>;
     pending_requests_list: Array<{ name: string; employee_name: string; subject: string; creation: string }>;
+}
+
+export interface HRRecruiterDashboardData {
+    open_job_openings: number;
+    total_applicants: number;
+    pending_referrals: number;
+    scheduled_interviews: number;
+    shortlisted_applicants: number;
+    new_joiners_count: number;
+    interview_pipeline: Array<{ stage: string; count: number }>;
+    upcoming_interviews: Array<{
+        name: string;
+        job_applicant: string;
+        applicant_name: string;
+        job_applied: string;
+        designation: string;
+        scheduled_on: string;
+        from_time: string;
+        overall_status: string;
+    }>;
+    outcomes: {
+        selected: number;
+        hold: number;
+        rejected: number;
+    };
+    outcome_candidates: Array<{
+        name: string;
+        applicant_name: string;
+        email_id: string;
+        job_title: string;
+        status: string;
+        modified: string;
+    }>;
+    new_joiners_list: Array<{
+        name: string;
+        employee_name: string;
+        designation: string;
+        department: string;
+        date_of_joining: string;
+    }>;
 }
 
 export interface EmployeeDashboardData {
@@ -322,6 +372,30 @@ export async function fetchHRDashboardData(): Promise<HRDashboardData> {
     if (!res.ok) {
         const error = await res.json();
         throw new Error(handleFrappeError(error, 'Failed to fetch HR dashboard data'));
+    }
+
+    const data = await res.json();
+    return data.message;
+}
+
+export async function fetchHRRecruiterDashboardData(params?: {
+    filter_type?: string;
+    from_date?: string;
+    to_date?: string;
+}): Promise<HRRecruiterDashboardData> {
+    const query = new URLSearchParams();
+    if (params?.filter_type) query.set('filter_type', params.filter_type);
+    if (params?.from_date) query.set('from_date', params.from_date);
+    if (params?.to_date) query.set('to_date', params.to_date);
+    const qs = query.toString() ? `?${query.toString()}` : '';
+
+    const res = await frappeRequest(
+        `/api/method/company.company.frontend_api.get_hr_recruiter_dashboard_data${qs}`
+    );
+
+    if (!res.ok) {
+        const error = await res.json();
+        throw new Error(handleFrappeError(error, 'Failed to fetch HR Recruiter dashboard data'));
     }
 
     const data = await res.json();
@@ -652,6 +726,258 @@ export async function fetchMonthlyEmployee(): Promise<any> {
     } catch (error) {
         console.error('Failed to fetch monthly employee:', error);
         return null;
+    }
+}
+
+export interface TechnicalSalesDashboardStats {
+    leads: number;
+    hot_leads: number;
+    contacts: number;
+    accounts: number;
+    proposals: number;
+    proposals_sent: number;
+    proposals_approved: number;
+    proposals_rejected: number;
+    leads_by_status: Array<{ status: string; count: number }>;
+    proposals_by_status: Array<{ status: string; count: number }>;
+    charts: {
+        categories: string[];
+        leads: number[];
+        hot_leads: number[];
+        contacts: number[];
+        accounts: number[];
+        proposals: number[];
+        proposals_sent: number[];
+        proposals_approved: number[];
+        proposals_rejected: number[];
+    };
+}
+
+export async function fetchTechnicalSalesDashboardStats(start_date?: string, end_date?: string): Promise<TechnicalSalesDashboardStats> {
+    const defaultCharts = {
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        leads: [0, 0, 0, 0, 0, 0, 0],
+        hot_leads: [0, 0, 0, 0, 0, 0, 0],
+        contacts: [0, 0, 0, 0, 0, 0, 0],
+        accounts: [0, 0, 0, 0, 0, 0, 0],
+        proposals: [0, 0, 0, 0, 0, 0, 0],
+        proposals_sent: [0, 0, 0, 0, 0, 0, 0],
+        proposals_approved: [0, 0, 0, 0, 0, 0, 0],
+        proposals_rejected: [0, 0, 0, 0, 0, 0, 0],
+    };
+    try {
+        let url = '/api/method/company.company.frontend_api.get_technical_sales_dashboard_stats';
+        const params = new URLSearchParams();
+        if (start_date) params.append('start_date', start_date);
+        if (end_date) params.append('end_date', end_date);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(handleFrappeError(error, 'Failed to fetch technical sales dashboard stats'));
+        }
+        const data = await res.json();
+        const m = data.message || {};
+        return {
+            leads: m.leads || 0,
+            hot_leads: m.hot_leads || 0,
+            contacts: m.contacts || 0,
+            accounts: m.accounts || 0,
+            proposals: m.proposals || 0,
+            proposals_sent: m.proposals_sent || 0,
+            proposals_approved: m.proposals_approved || 0,
+            proposals_rejected: m.proposals_rejected || 0,
+            leads_by_status: m.leads_by_status || [],
+            proposals_by_status: m.proposals_by_status || [],
+            charts: m.charts || defaultCharts,
+        };
+    } catch (error) {
+        console.error('Failed to fetch technical sales dashboard stats:', error);
+        return {
+            leads: 0,
+            hot_leads: 0,
+            contacts: 0,
+            accounts: 0,
+            proposals: 0,
+            proposals_sent: 0,
+            proposals_approved: 0,
+            proposals_rejected: 0,
+            leads_by_status: [],
+            proposals_by_status: [],
+            charts: defaultCharts,
+        };
+    }
+}
+
+export interface DisqualifiedTenderItem {
+    name: string;
+    tender_number: string;
+    department_name: string;
+    portal: string;
+    result_date?: string;
+    disqualification_reason?: string;
+}
+
+export interface TenderDashboardStats {
+    to_submit: number;
+    submitted: number;
+    won: number;
+    lost: number;
+    disqualified: number;
+    disqualified_list: DisqualifiedTenderItem[];
+    tenders_by_stage: Array<{ status: string; count: number }>;
+    tenders_by_portal: Array<{ status: string; count: number }>;
+    charts: {
+        categories: string[];
+        to_submit: number[];
+        submitted: number[];
+        won: number[];
+        lost: number[];
+        disqualified: number[];
+    };
+}
+
+export async function fetchTenderDashboardStats(start_date?: string, end_date?: string): Promise<TenderDashboardStats> {
+    const defaultCharts = {
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        to_submit: [0, 0, 0, 0, 0, 0, 0],
+        submitted: [0, 0, 0, 0, 0, 0, 0],
+        won: [0, 0, 0, 0, 0, 0, 0],
+        lost: [0, 0, 0, 0, 0, 0, 0],
+        disqualified: [0, 0, 0, 0, 0, 0, 0],
+    };
+    try {
+        let url = '/api/method/company.company.frontend_api.get_tender_dashboard_stats';
+        const params = new URLSearchParams();
+        if (start_date) params.append('start_date', start_date);
+        if (end_date) params.append('end_date', end_date);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(handleFrappeError(error, 'Failed to fetch tender dashboard stats'));
+        }
+        const data = await res.json();
+        const m = data.message || {};
+        return {
+            to_submit: m.to_submit || 0,
+            submitted: m.submitted || 0,
+            won: m.won || 0,
+            lost: m.lost || 0,
+            disqualified: m.disqualified || 0,
+            disqualified_list: m.disqualified_list || [],
+            tenders_by_stage: m.tenders_by_stage || [],
+            tenders_by_portal: m.tenders_by_portal || [],
+            charts: m.charts || defaultCharts,
+        };
+    } catch (error) {
+        console.error('Failed to fetch tender dashboard stats:', error);
+        return {
+            to_submit: 0,
+            submitted: 0,
+            won: 0,
+            lost: 0,
+            disqualified: 0,
+            disqualified_list: [],
+            tenders_by_stage: [],
+            tenders_by_portal: [],
+            charts: defaultCharts,
+        };
+    }
+}
+
+export interface TelecallingDashboardStats {
+    all_leads: number;
+    average_followup: number;
+    cold_needed_later: number;
+    hot_leads: number;
+    proposal_followups: number;
+    leads_by_status: Array<{ status: string; count: number }>;
+    charts: {
+        categories: string[];
+        all_leads: number[];
+        hot_leads: number[];
+        average_followup: number[];
+        cold_needed_later: number[];
+        proposal_followups: number[];
+    };
+}
+
+export interface TelecallingCalendarEvent {
+    id: string;
+    name: string;
+    doctype: 'Calls' | 'Meeting';
+    title: string;
+    start: string;
+    end: string;
+    color: string;
+    status?: string;
+    lead_name?: string;
+}
+
+export async function fetchTelecallingDashboardStats(start_date?: string, end_date?: string): Promise<TelecallingDashboardStats> {
+    const defaultCharts = {
+        categories: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+        all_leads: [0, 0, 0, 0, 0, 0, 0],
+        hot_leads: [0, 0, 0, 0, 0, 0, 0],
+        average_followup: [0, 0, 0, 0, 0, 0, 0],
+        cold_needed_later: [0, 0, 0, 0, 0, 0, 0],
+        proposal_followups: [0, 0, 0, 0, 0, 0, 0],
+    };
+    try {
+        let url = '/api/method/company.company.frontend_api.get_telecalling_dashboard_stats';
+        const params = new URLSearchParams();
+        if (start_date) params.append('start_date', start_date);
+        if (end_date) params.append('end_date', end_date);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) {
+            const error = await res.json();
+            throw new Error(handleFrappeError(error, 'Failed to fetch telecalling dashboard stats'));
+        }
+        const data = await res.json();
+        const m = data.message || {};
+        return {
+            all_leads: m.all_leads || 0,
+            average_followup: m.average_followup || 0,
+            cold_needed_later: m.cold_needed_later || 0,
+            hot_leads: m.hot_leads || 0,
+            proposal_followups: m.proposal_followups || 0,
+            leads_by_status: m.leads_by_status || [],
+            charts: m.charts || defaultCharts,
+        };
+    } catch (error) {
+        console.error('Failed to fetch telecalling dashboard stats:', error);
+        return {
+            all_leads: 0,
+            average_followup: 0,
+            cold_needed_later: 0,
+            hot_leads: 0,
+            proposal_followups: 0,
+            leads_by_status: [],
+            charts: defaultCharts,
+        };
+    }
+}
+
+export async function fetchTelecallingCalendarEvents(start?: string, end?: string): Promise<TelecallingCalendarEvent[]> {
+    try {
+        let url = '/api/method/company.company.frontend_api.get_telecalling_calendar_events';
+        const params = new URLSearchParams();
+        if (start) params.append('start', start);
+        if (end) params.append('end', end);
+        if (params.toString()) url += `?${params.toString()}`;
+
+        const res = await frappeRequest(url);
+        if (!res.ok) return [];
+        const data = await res.json();
+        return data.message || [];
+    } catch (error) {
+        console.error('Failed to fetch telecalling calendar events:', error);
+        return [];
     }
 }
 

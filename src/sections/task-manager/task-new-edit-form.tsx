@@ -4,7 +4,6 @@ import { useState, useEffect } from 'react';
 import Box from '@mui/material/Box';
 import Alert from '@mui/material/Alert';
 import Stack from '@mui/material/Stack';
-import Switch from '@mui/material/Switch';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import Select from '@mui/material/Select';
@@ -29,17 +28,16 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { frappeRequest } from 'src/utils/csrf';
 import { floatToHHMM, hhmmToFloat } from 'src/utils/format-time';
 
-import { getUsers } from 'src/api/user-permissions';
 import {
-    TaskManager,
+    fetchProjects,
+    createProject,
+    fetchDepartments,
+    createDepartment,
+    type TaskManager,
     createTaskManager,
     updateTaskManager,
-    getEmployeesFromDepartment,
-    fetchProjects,
-    fetchDepartments,
-    fetchAllActiveEmployees,
-    createProject,
-    createDepartment
+    fetchTaskManagerList,
+    fetchAllActiveEmployees
 } from 'src/api/task-manager';
 
 import { Iconify } from 'src/components/iconify';
@@ -53,16 +51,22 @@ type Props = {
     open: boolean;
     onClose: () => void;
     currentTask?: TaskManager | null;
+    initialValues?: Partial<TaskManager> | null;
+    lockProject?: boolean;
+    projectName?: string;
     onSuccess?: () => void;
 };
 
 const INITIAL_TASK_STATE: Partial<TaskManager> = {
     title: '',
     project: '',
+    parent_task: '',
+    weightage: 0,
     department: '',
     fetch_from_department: 0,
     status: 'Open',
     priority: 'Medium',
+    start_date: dayjs().format('YYYY-MM-DD'),
     due_date: dayjs().format('YYYY-MM-DD'),
     due_time: '10:00:00',
     estimated_time: 0,
@@ -78,7 +82,7 @@ const STATUS_OPTIONS = ['Open', 'In Progress', 'Completed', 'Reopened'];
 const PRIORITY_OPTIONS = ['Low', 'Medium', 'High'];
 const FREQUENCY_OPTIONS = ['Daily', 'Weekly', 'Monthly', 'Quarterly', 'Half Yearly'];
 
-export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props) {
+export function TaskNewEditForm({ open, onClose, currentTask, initialValues, lockProject = false, projectName, onSuccess }: Props) {
     const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' | 'warning' }>({
         open: false,
         message: '',
@@ -91,6 +95,7 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
     const [departments, setDepartments] = useState<any[]>([]);
     const [employees, setEmployees] = useState<any[]>([]);
     const [users, setUsers] = useState<any[]>([]);
+    const [otherTasksWeightage, setOtherTasksWeightage] = useState(0);
     const [estimatedTimeStr, setEstimatedTimeStr] = useState('');
 
     // Create Project state
@@ -105,17 +110,9 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
 
     useEffect(() => {
         if (open) {
-            Promise.all([
-                fetchProjects(),
-                fetchDepartments(),
-                fetchAllActiveEmployees(),  // ignore_permissions=True — returns ALL active employees
-                getUsers()
-            ]).then(([proj, dept, emp, usr]) => {
-                setProjects(proj || []);
-                setDepartments(dept || []);
-                setEmployees(emp || []);
-                setUsers(usr || []);
-            }).catch(console.error);
+            fetchProjects().then((proj) => setProjects(proj || [])).catch(console.error);
+            fetchDepartments().then((dept) => setDepartments(dept || [])).catch(console.error);
+            fetchAllActiveEmployees().then((emp) => setEmployees(emp || [])).catch(console.error);
         }
     }, [open]);
 
@@ -123,13 +120,34 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
         if (currentTask) {
             // Clean description of HTML tags if it's being edited in a simple TextField
             const cleanDescription = currentTask.description?.replace(/<[^>]*>?/gm, '') || '';
-            setTaskData({ ...currentTask, description: cleanDescription });
+            setTaskData({
+                ...currentTask,
+                start_date: currentTask.start_date || dayjs().format('YYYY-MM-DD'),
+                description: cleanDescription,
+            });
             setEstimatedTimeStr(floatToHHMM(currentTask.estimated_time || 0));
         } else {
-            setTaskData(INITIAL_TASK_STATE);
+            setTaskData({ ...INITIAL_TASK_STATE, ...(initialValues || {}) });
             setEstimatedTimeStr('');
         }
-    }, [currentTask, open]);
+    }, [currentTask, open, initialValues]);
+
+    useEffect(() => {
+        if (open && taskData.project) {
+            fetchTaskManagerList([['Task Manager', 'project', '=', taskData.project]])
+                .then((list) => {
+                    const otherSum = list
+                        .filter((t) => t.name !== currentTask?.name)
+                        .reduce((sum, t) => sum + (Number(t.weightage) || 0), 0);
+                    setOtherTasksWeightage(otherSum);
+                })
+                .catch(() => setOtherTasksWeightage(0));
+        } else {
+            setOtherTasksWeightage(0);
+        }
+    }, [open, taskData.project, currentTask?.name]);
+
+    const remainingWeightage = Math.max(0, 100 - otherTasksWeightage);
 
     const fetchEmployeesFromDept = async (dept: string) => {
         if (!dept) {
@@ -189,10 +207,17 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
         if (!taskData.project) newErrors.project = 'Project is required';
         if (!taskData.assignees || taskData.assignees.length === 0) newErrors.assignees = 'At least one assignee is required';
         if (!taskData.priority) newErrors.priority = 'Priority is required';
+        if (!taskData.start_date) newErrors.start_date = 'Start Date is required';
         if (!taskData.due_date) {
             newErrors.due_date = 'Due Date is required';
-        } else if (dayjs(taskData.due_date).isBefore(dayjs().startOf('day'))) {
+        } else if (!currentTask && dayjs(taskData.due_date).isBefore(dayjs().startOf('day'))) {
             newErrors.due_date = 'Due Date cannot be in the past';
+        }
+        const weight = Number(taskData.weightage) || 0;
+        if (weight < 0 || weight > 100) {
+            newErrors.weightage = 'Weightage must be between 0% and 100%';
+        } else if (taskData.project && otherTasksWeightage + weight > 100) {
+            newErrors.weightage = `Exceeds 100% limit (Remaining: ${remainingWeightage}%)`;
         }
         if (taskData.recurring_task && !taskData.recurring_frequency) newErrors.recurring_frequency = 'Frequency is required for recurring tasks';
         
@@ -292,13 +317,19 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
                             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5}>
                                 <Autocomplete
                                     fullWidth
+                                    disabled={lockProject}
                                     options={projects}
                                     getOptionLabel={(option) => {
                                         if (typeof option === 'string') return option;
                                         if (option.isNew) return option.inputValue || '';
-                                        return option.name || '';
+                                        return option.project_name || option.project || option.name || '';
                                     }}
-                                    value={projects.find((p) => p.name === taskData.project) || (taskData.project ? { name: taskData.project } : null)}
+                                    value={
+                                        projects.find((p) => p.name === taskData.project) ||
+                                        (taskData.project
+                                            ? { name: taskData.project, project_name: projectName || taskData.project }
+                                            : null)
+                                    }
                                     isOptionEqualToValue={(option, value) => option?.name === value?.name}
                                     filterOptions={(options, params) => {
                                         const filtered = filter(options, params);
@@ -339,7 +370,16 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
                                                     </Typography>
                                                 </Stack>
                                             ) : (
-                                                option.name
+                                                <Stack spacing={0.2}>
+                                                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                                                        {option.project_name || option.project || option.name}
+                                                    </Typography>
+                                                    {option.project_name && option.project_name !== option.name && (
+                                                        <Typography variant="caption" color="text.secondary">
+                                                            {option.name}
+                                                        </Typography>
+                                                    )}
+                                                </Stack>
                                             )}
                                         </Box>
                                     )}
@@ -373,13 +413,43 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
                                     )}
                                 />
 
+                                <TextField
+                                    fullWidth
+                                    type="number"
+                                    label="Weightage (%)"
+                                    placeholder="0"
+                                    error={!!errors.weightage}
+                                    helperText={
+                                        errors.weightage ||
+                                        (taskData.project
+                                            ? `Allocated: ${otherTasksWeightage}% • Remaining: ${remainingWeightage}%`
+                                            : undefined)
+                                    }
+                                    value={taskData.weightage ?? ''}
+                                    onChange={(e) => {
+                                        const val = e.target.value === '' ? 0 : Number(e.target.value);
+                                        setTaskData((prev) => ({ ...prev, weightage: val }));
+                                        if (errors.weightage) setErrors((prev) => ({ ...prev, weightage: '' }));
+                                    }}
+                                    inputProps={{ min: 0, max: 100, step: 0.5 }}
+                                    InputLabelProps={{ shrink: true }}
+                                    sx={{
+                                        maxWidth: { md: 240 },
+                                        '& .MuiOutlinedInput-root': {
+                                            borderRadius: 1.5,
+                                        },
+                                    }}
+                                />
+                            </Stack>
+
+                            <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5} alignItems={{ md: 'center' }}>
                                 <Autocomplete
                                     fullWidth
                                     options={departments}
                                     getOptionLabel={(option) => {
                                         if (typeof option === 'string') return option;
                                         if (option.isNew) return option.inputValue || '';
-                                        return option.name || '';
+                                        return option.project_name || option.project || option.name || '';
                                     }}
                                     value={departments.find((d) => d.name === taskData.department) || (taskData.department ? { name: taskData.department } : null)}
                                     isOptionEqualToValue={(option, value) => option?.name === value?.name}
@@ -451,13 +521,18 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
                                         />
                                     )}
                                 />
-                            </Stack>
 
-                            <FormControlLabel
-                                control={<CustomSwitch checked={Boolean(taskData.fetch_from_department)} onChange={(e) => handleToggleFetch(e.target.checked)} />}
-                                label="Fetch All Employees From Department"
-                                sx={{ '& .MuiFormControlLabel-label': { ml: 1 } }}
-                            />
+                                <FormControlLabel
+                                    control={<CustomSwitch checked={Boolean(taskData.fetch_from_department)} onChange={(e) => handleToggleFetch(e.target.checked)} />}
+                                    label="Fetch All Employees From Department"
+                                    sx={{
+                                        m: 0,
+                                        flexShrink: 0,
+                                        whiteSpace: 'nowrap',
+                                        '& .MuiFormControlLabel-label': { ml: 1 },
+                                    }}
+                                />
+                            </Stack>
 
                             <Stack direction={{ xs: 'column', md: 'row' }} spacing={2.5}>
                                 <Autocomplete
@@ -587,14 +662,40 @@ export function TaskNewEditForm({ open, onClose, currentTask, onSuccess }: Props
 
                             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2.5}>
                                 <DatePicker
+                                    label="Start Date"
+                                    format="DD-MM-YYYY"
+                                    value={taskData.start_date ? dayjs(taskData.start_date) : dayjs()}
+                                    onChange={(newValue) => {
+                                        const dateStr = newValue?.format('YYYY-MM-DD') || '';
+                                        setTaskData({ ...taskData, start_date: dateStr });
+                                        if (errors.start_date && dateStr) {
+                                            setErrors((prev) => ({ ...prev, start_date: '' }));
+                                        }
+                                    }}
+                                    slotProps={{
+                                        textField: {
+                                            fullWidth: true,
+                                            InputLabelProps: { shrink: true },
+                                            error: !!errors.start_date,
+                                            helperText: errors.start_date,
+                                            required: true,
+                                        },
+                                    }}
+                                />
+
+                                <DatePicker
                                     label="Due Date"
                                     format="DD-MM-YYYY"
-                                    minDate={dayjs()}
+                                    minDate={currentTask ? undefined : dayjs()}
                                     value={dayjs(taskData.due_date)}
                                     onChange={(newValue) => {
                                         const dateStr = newValue?.format('YYYY-MM-DD') || '';
                                         setTaskData({ ...taskData, due_date: dateStr });
-                                        if (errors.due_date && dateStr && !dayjs(dateStr).isBefore(dayjs().startOf('day'))) {
+                                        if (
+                                            errors.due_date &&
+                                            dateStr &&
+                                            (currentTask || !dayjs(dateStr).isBefore(dayjs().startOf('day')))
+                                        ) {
                                             setErrors(prev => ({ ...prev, due_date: '' }));
                                         }
                                     }}

@@ -596,7 +596,7 @@ export function InterviewsView() {
                 open={openCreate}
                 onClose={handleCloseCreate}
                 fullWidth
-                maxWidth="md"
+                maxWidth="lg"
                 PaperProps={{
                     sx: {
                         borderRadius: 2,
@@ -712,20 +712,22 @@ export function InterviewsView() {
                                     )}
                                 />
 
-                                <TextField
-                                    select
+                                <Autocomplete
                                     fullWidth
-                                    label="Job Applied"
-                                    value={formData.job_applied}
-                                    InputLabelProps={{ shrink: true }}
-                                    onChange={(e) => setFormData({ ...formData, job_applied: e.target.value })}
-                                >
-                                    {jobOpenings.map((opening) => (
-                                        <MenuItem key={opening.name} value={opening.name}>
-                                            {opening.job_title || opening.name}
-                                        </MenuItem>
-                                    ))}
-                                </TextField>
+                                    options={jobOpenings}
+                                    value={jobOpenings.find((opening) => opening.name === formData.job_applied) || null}
+                                    getOptionLabel={(option) => option.job_title || option.name || ''}
+                                    isOptionEqualToValue={(option, val) => option.name === val.name}
+                                    onChange={(_, newValue) => setFormData({ ...formData, job_applied: newValue?.name || '' })}
+                                    renderInput={(params) => (
+                                        <TextField
+                                            {...params}
+                                            label="Job Applied"
+                                            placeholder="Search job opening..."
+                                            InputLabelProps={{ shrink: true }}
+                                        />
+                                    )}
+                                />
 
                                 <TextField
                                     fullWidth

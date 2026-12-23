@@ -102,10 +102,15 @@ export function LeadDetailsView() {
     const canCreateFollowup = hasCustomEvents ? !!eventsPerms?.create : true;
     const canViewFollowups = hasCustomEvents ? !!eventsPerms?.view : true;
 
+    const userRoles: string[] = user?.roles || [];
+    const isTelecallingOnly =
+        userRoles.some((r) => r.toLowerCase() === 'telecalling') &&
+        !userRoles.some((r) => ['administrator', 'system manager', 'crm and sales'].includes(r.toLowerCase()));
+
     const proposalPerms = user?.permissions?.actions?.proposal;
     const hasCustomProposal = !!user?.permissions?.custom_permissions_assigned && !!proposalPerms;
-    const canCreateProposal = hasCustomProposal ? !!proposalPerms?.create : true;
-    const canViewProposals = hasCustomProposal ? !!proposalPerms?.view : true;
+    const canCreateProposal = !isTelecallingOnly && (hasCustomProposal ? !!proposalPerms?.create : true);
+    const canViewProposals = !isTelecallingOnly && (hasCustomProposal ? !!proposalPerms?.view : true);
 
     const clientPerms = user?.permissions?.actions?.clients;
     const hasCustomClient = !!user?.permissions?.custom_permissions_assigned && !!clientPerms;
@@ -126,13 +131,19 @@ export function LeadDetailsView() {
 
     const [lead, setLead] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [currentTab, setCurrentTab] = useState(location.state?.leadTab || 'general');
+    const [currentTab, setCurrentTab] = useState(
+        location.state?.leadTab && (location.state.leadTab !== 'proposal' || canViewProposals)
+            ? location.state.leadTab
+            : 'general'
+    );
 
     useEffect(() => {
-        if (location.state?.leadTab) {
+        if (location.state?.leadTab && (location.state.leadTab !== 'proposal' || canViewProposals)) {
             setCurrentTab(location.state.leadTab);
+        } else if (currentTab === 'proposal' && !canViewProposals) {
+            setCurrentTab('general');
         }
-    }, [location.state?.leadTab]);
+    }, [location.state?.leadTab, canViewProposals, currentTab]);
     const [allWorkflowData, setAllWorkflowData] = useState<{ states: string[]; actions: { action: string; next_state: string }[] }>({ states: [], actions: [] });
 
     // Convert Lead State
@@ -904,39 +915,72 @@ export function LeadDetailsView() {
                     {(() => {
                         const stages = allWorkflowData.states.length > 0 ? allWorkflowData.states : ['New Lead'];
                         const effectiveLeadStage = lead.workflow_state || lead.status || 'New Lead';
-                        const currentActiveStage = selectedStage || effectiveLeadStage;
-                        const activeIndex = stages.findIndex(s => s === currentActiveStage);
+                        const visitedStages = new Set<string>([effectiveLeadStage]);
+                        (lead.converted_pipeline_timeline || []).forEach((item: any) => {
+                            if (item?.state_from) visitedStages.add(item.state_from);
+                            if (item?.state_to) visitedStages.add(item.state_to);
+                        });
+
+                        const getActiveStageColor = (stageName: string) => {
+                            if (stageName === 'Qualified' || stageName === 'Project Awarded') return '#0E9F6E';
+                            if (stageName === 'Not Interested' || stageName === 'In Active') return '#E02424';
+                            return '#2081C3';
+                        };
 
                         return stages.map((stage: string, index: number) => {
-                            const isCompletedOrActive = index <= activeIndex;
-                            const isActive = stage === currentActiveStage;
+                            const isCurrent = stage === effectiveLeadStage;
+                            const isPendingSelection = !!selectedStage && selectedStage !== effectiveLeadStage && stage === selectedStage;
+                            const isVisited = visitedStages.has(stage) && !isCurrent;
+
+                            let bgcolor = '#e0e0e0b5';
+                            let textColor: string = '#4c545a';
+
+                            if (isCurrent) {
+                                bgcolor = '#2081C3';
+                                textColor = '#ffffff';
+                            } else if (isPendingSelection) {
+                                bgcolor = '#DBEAFE';
+                                textColor = '#1D4ED8';
+                            } else if (isVisited) {
+                                bgcolor = '#BBF7D0';
+                                textColor = '#166534';
+                            }
 
                             return (
                                 <Box
                                     key={stage}
                                     onClick={() => setSelectedStage(stage)}
+                                    title={
+                                        isCurrent
+                                            ? 'Current Stage'
+                                            : isPendingSelection
+                                                ? 'Selected (Click Edit Status to save)'
+                                                : isVisited
+                                                    ? 'Completed Stage'
+                                                    : 'Not Visited'
+                                    }
                                     sx={{
-                                        height: 46,
+                                        height: isCurrent ? 52 : 44,
                                         display: 'flex',
-                                        flex: '1 1 0',
-                                        minWidth: { xs: 100, md: 92 },
+                                        flex: isCurrent ? '1.2 1 0' : '1 1 0',
+                                        minWidth: isCurrent ? { xs: 112, md: 108 } : { xs: 100, md: 92 },
                                         alignItems: 'center',
                                         justifyContent: 'center',
-                                        px: 1,
+                                        px: isCurrent ? 1.5 : 1,
                                         ml: index === 0 ? 0 : '-10px',
                                         cursor: 'pointer',
                                         userSelect: 'none',
                                         clipPath: getClipPath(index, stages.length),
-                                        bgcolor: isCompletedOrActive ? '#2081C3' : '#e0e0e0b5',
-                                        color: isCompletedOrActive ? 'common.white' : '#4c545a',
-                                        fontWeight: isActive ? 800 : 600,
-                                        fontSize: { xs: 11, md: 11.5 },
+                                        bgcolor,
+                                        color: textColor,
+                                        fontWeight: isCurrent || isPendingSelection ? 800 : 600,
+                                        fontSize: isCurrent ? { xs: 12, md: 12.5 } : { xs: 11, md: 11.5 },
                                         lineHeight: 1.15,
                                         textAlign: 'center',
                                         transition: 'all 0.2s',
                                         whiteSpace: 'pre-line',
                                         position: 'relative',
-                                        zIndex: stages.length - index,
+                                        zIndex: isCurrent ? stages.length + 2 : stages.length - index,
                                         '&:hover': {
                                             opacity: 0.88,
                                         }
@@ -1085,34 +1129,6 @@ export function LeadDetailsView() {
                                 </Typography>
                             </Stack>
                         )}
-                        {lead.leads_type && (
-                            <Stack
-                                direction="row"
-                                alignItems="center"
-                                spacing={1}
-                                sx={{
-                                    px: 2,
-                                    py: 0.75,
-                                    borderRadius: 50,
-                                    bgcolor: '#ffffff',
-                                    boxShadow: (themeVar) => `0 2px 8px ${alpha(themeVar.palette.grey[500], 0.08)}`,
-                                    border: (themeVar) => `1px solid ${alpha(themeVar.palette.grey[500], 0.06)}`,
-                                }}
-                            >
-                                <HiOutlineTag size={15} style={{ color: '#23a198' }} />
-                                <Typography
-                                    variant="caption"
-                                    sx={{
-                                        fontWeight: 700,
-                                        color: '#23a198',
-                                        fontSize: '12px',
-                                        whiteSpace: 'nowrap',
-                                    }}
-                                >
-                                    {lead.leads_type}
-                                </Typography>
-                            </Stack>
-                        )}
                     </Stack>
                 </Box>
 
@@ -1219,9 +1235,12 @@ export function LeadDetailsView() {
                                                     }
                                                     icon={<FaEnvelope size={13} />}
                                                 />
-                                                <DetailItem label="Service" value={lead.service} icon={<FaLightbulb size={13} />} color="info.main" />
-                                                <DetailItem label="Leads Type" value={lead.leads_type} icon={<FaTag size={13} />} />
-                                                <DetailItem label="Leads From" value={lead.leads_from} icon={<FaGlobe size={13} />} />
+                                                <DetailItem label="Requirement" value={lead.service} icon={<FaLightbulb size={13} />} color="info.main" />
+                                                <DetailItem label="Quality" value={lead.quality} icon={<FaTag size={13} />} />
+                                                <DetailItem label="Enquiry Date & Time" value={lead.enquiry_date_time} icon={<FaListCheck size={13} />} />
+                                                <DetailItem label="Response Date & Time" value={lead.response_date_time} icon={<FaListCheck size={13} />} />
+                                                <DetailItem label="Requirement Notes" value={lead.requirement_notes} icon={<FaLightbulb size={13} />} />
+                                                <DetailItem label="Lead Source" value={lead.leads_from} icon={<FaGlobe size={13} />} />
                                                 <DetailItem label="GSTIN" value={lead.gstin} icon={<FaListCheck size={13} />} />
                                             </Box>
                                         </Box>

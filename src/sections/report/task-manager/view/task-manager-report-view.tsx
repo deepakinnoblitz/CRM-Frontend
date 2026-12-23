@@ -98,7 +98,7 @@ export function TaskManagerReportView() {
 
     useEffect(() => {
         if (user && user.roles) {
-            const hrRoles = ['HR Manager', 'HR', 'System Manager', 'Administrator', 'Task Manager'];
+            const hrRoles = ['HR Manager', 'HR', 'System Manager', 'Administrator', 'Project Manager'];
             const hasHRRole = user.roles.some((role: string) => hrRoles.includes(role));
             setIsHR(hasHRRole);
             if (!hasHRRole && user.employee) {

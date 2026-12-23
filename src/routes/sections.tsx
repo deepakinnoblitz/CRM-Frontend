@@ -61,6 +61,15 @@ export const ProposalListPage = lazy(() => import('src/pages/proposals/list'));
 export const ProposalCreatePage = lazy(() => import('src/pages/proposals/new'));
 export const ProposalEditPage = lazy(() => import('src/pages/proposals/edit'));
 export const ProposalDetailsPage = lazy(() => import('src/pages/proposals/details'));
+export const TenderListPage = lazy(() => import('src/pages/tender/list'));
+export const TenderCreatePage = lazy(() => import('src/pages/tender/new'));
+export const TenderEditPage = lazy(() => import('src/pages/tender/edit'));
+export const TenderDetailsPage = lazy(() => import('src/pages/tender/details'));
+export const TenderSourcePage = lazy(() => import('src/pages/tender-sources'));
+export const ProjectManagementListPage = lazy(() => import('src/pages/project-management/list'));
+export const ProjectManagementCreatePage = lazy(() => import('src/pages/project-management/new'));
+export const ProjectManagementEditPage = lazy(() => import('src/pages/project-management/edit'));
+export const ProjectManagementDetailsPage = lazy(() => import('src/pages/project-management/details'));
 
 export const RolePermissionListPage = lazy(() => import('src/pages/role-permissions/list'));
 export const RolePermissionCreatePage = lazy(() => import('src/pages/role-permissions/new'));
@@ -156,12 +165,13 @@ export const TaskReportPage = lazy(() => import('src/pages/reports/task-manager'
 export const SalarySlipReportPage = lazy(() => import('src/pages/reports/salary-slip'));
 export const ProposalReportPage = lazy(() => import('src/pages/reports/proposal'));
 export const ProspectsReportPage = lazy(() => import('src/pages/reports/prospects'));
+export const TenderReportPage = lazy(() => import('src/pages/reports/tender'));
+export const ProjectReportPage = lazy(() => import('src/pages/reports/project'));
 export const EmployeePage = lazy(() => import('src/pages/employee'));
 export const EmployeeDetailsPage = lazy(() => import('src/pages/employee/details'));
 export const AttendancePage = lazy(() => import('src/pages/attendance'));
 export const LeavesPage = lazy(() => import('src/pages/leaves'));
 export const LeaveAllocationsPage = lazy(() => import('src/pages/leave-allocations'));
-export const PayrollPage = lazy(() => import('src/pages/payroll'));
 export const RequestsPage = lazy(() => import('src/pages/requests'));
 export const AnnouncementsPage = lazy(() => import('src/pages/announcements'));
 export const AssetsPage = lazy(() => import('src/pages/assets'));
@@ -180,6 +190,7 @@ export const ExpenseTrackerPage = lazy(() => import('src/pages/expense-tracker')
 export const ReimbursementClaimsPage = lazy(() => import('src/pages/reimbursement-claims'));
 const RenewalTrackerPage = lazy(() => import('src/pages/renewals-tracker'));
 const SalarySlipsPage = lazy(() => import('src/pages/salary-slips'));
+const SalarySlipDetailsPage = lazy(() => import('src/pages/salary-slip-details'));
 const JobOpeningsPage = lazy(() => import('src/pages/job-openings'));
 const JobApplicantsPage = lazy(() => import('src/pages/job-applicants'));
 const InterviewPage = lazy(() => import('src/pages/interviews'));
@@ -314,6 +325,25 @@ export const routesSection: RouteObject[] = [
           { path: 'new', element: <RolePermissionGuard actionKey="proposal"><ProposalCreatePage /></RolePermissionGuard> },
           { path: ':id/edit', element: <RolePermissionGuard actionKey="proposal"><ProposalEditPage /></RolePermissionGuard> },
           { path: ':id/view', element: <RolePermissionGuard actionKey="proposal"><ProposalDetailsPage /></RolePermissionGuard> },
+        ],
+      },
+      {
+        path: 'tenders',
+        children: [
+          { index: true, element: <TenderListPage /> },
+          { path: 'new', element: <TenderCreatePage /> },
+          { path: ':id/edit', element: <TenderEditPage /> },
+          { path: ':id/view', element: <TenderDetailsPage /> },
+        ],
+      },
+      { path: 'tender-sources', element: <TenderSourcePage /> },
+      {
+        path: 'projects',
+        children: [
+          { index: true, element: <ProjectManagementListPage /> },
+          { path: 'new', element: <ProjectManagementCreatePage /> },
+          { path: ':id/edit', element: <ProjectManagementEditPage /> },
+          { path: ':id/view', element: <ProjectManagementDetailsPage /> },
         ],
       },
       {
@@ -468,7 +498,6 @@ export const routesSection: RouteObject[] = [
       { path: 'attendance', element: <RolePermissionGuard actionKey="attendance_list"><AttendancePage /></RolePermissionGuard> },
       { path: 'leaves', element: <RolePermissionGuard actionKey="leaves"><LeavesPage /></RolePermissionGuard> },
       { path: 'leave-allocations', element: <RolePermissionGuard actionKey="leaves"><LeaveAllocationsPage /></RolePermissionGuard> },
-      { path: 'payroll', element: <PayrollPage /> },
       { path: 'requests', element: <RolePermissionGuard actionKey="requests"><RequestsPage /></RolePermissionGuard> },
       { path: 'announcements', element: <RolePermissionGuard actionKey="announcements"><AnnouncementsPage /></RolePermissionGuard> },
       {
@@ -523,7 +552,13 @@ export const routesSection: RouteObject[] = [
       { path: 'holidays', element: <RolePermissionGuard actionKey="holidays"><HolidaysPage /></RolePermissionGuard> },
       { path: 'reimbursement-claims', element: <RolePermissionGuard actionKey="reimbursement_claims"><ReimbursementClaimsPage /></RolePermissionGuard> },
       { path: 'renewals-tracker', element: <RenewalTrackerPage /> },
-      { path: 'salary-slips', element: <RolePermissionGuard actionKey="salary_slips"><SalarySlipsPage /></RolePermissionGuard> },
+      {
+        path: 'salary-slips',
+        children: [
+          { index: true, element: <RolePermissionGuard actionKey="salary_slips"><SalarySlipsPage /></RolePermissionGuard> },
+          { path: ':id/view', element: <RolePermissionGuard actionKey="salary_slips"><SalarySlipDetailsPage /></RolePermissionGuard> },
+        ],
+      },
       { path: 'job-openings', element: <RolePermissionGuard actionKey="job_openings"><JobOpeningsPage /></RolePermissionGuard> },
       { path: 'job-applicants', element: <RolePermissionGuard actionKey="job_applicants"><JobApplicantsPage /></RolePermissionGuard> },
       { path: 'interviews', element: <RolePermissionGuard actionKey="interviews"><InterviewPage /></RolePermissionGuard> },
@@ -581,6 +616,8 @@ export const routesSection: RouteObject[] = [
           { path: 'salary-slip', element: <RolePermissionGuard actionKey="report_salary_slip"><SalarySlipReportPage /></RolePermissionGuard> },
           { path: 'proposal', element: <RolePermissionGuard actionKey="report_proposal"><ProposalReportPage /></RolePermissionGuard> },
           { path: 'prospects', element: <RolePermissionGuard actionKey="report_prospects"><ProspectsReportPage /></RolePermissionGuard> },
+          { path: 'tender', element: <TenderReportPage /> },
+          { path: 'project', element: <ProjectReportPage /> },
         ],
       },
       { path: 'employee-evaluation', element: <RolePermissionGuard actionKey="employee_evaluation"><EmployeeEvaluationPage /></RolePermissionGuard> },
