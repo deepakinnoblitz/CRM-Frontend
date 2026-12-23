@@ -25,6 +25,7 @@ interface CustomCalendarProps {
     eventTypeFilter?: string;
     onFilterChange?: (filter: string) => void;
     calendarKey?: number | string;
+    sidebarOffset?: number | string;
 }
 
 export function CustomCalendar({
@@ -39,6 +40,7 @@ export function CustomCalendar({
     eventTypeFilter = 'All',
     onFilterChange,
     calendarKey,
+    sidebarOffset = '290px',
 }: CustomCalendarProps) {
     const calendarRef = useRef<FullCalendar>(null);
     const [currentView, setCurrentView] = useState<'dayGridMonth' | 'timeGridWeek' | 'timeGridDay' | 'listMonth'>('dayGridMonth');
@@ -189,19 +191,28 @@ export function CustomCalendar({
                 {/* Left controls: Today button, < >, Title */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                     <Button
-                        variant="contained"
+                        variant="outlined"
                         size="medium"
                         onClick={handleToday}
-                        startIcon={<FiCalendar size={20} style={{ color: '#0F172A' }} />}
+                        startIcon={<FiCalendar size={18} style={{ color: '#105782' }} />}
                         sx={{
                             borderRadius: '10px',
                             bgcolor: '#FFFFFF',
                             color: '#0F172A',
+                            borderColor: '#CBD5E1',
                             textTransform: 'none',
                             fontWeight: 700,
-                            fontSize: '0.95rem',
-                            px: 2.25,
-                            py: 0.8,
+                            fontSize: '0.875rem',
+                            px: 2,
+                            py: 0.75,
+                            boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06)',
+                            transition: 'all 0.2s ease',
+                            '&:hover': {
+                                bgcolor: '#F8FAFC',
+                                borderColor: '#105782',
+                                color: '#105782',
+                                boxShadow: '0 2px 6px rgba(16, 87, 130, 0.14)',
+                            },
                         }}
                     >
                         Today
@@ -339,7 +350,7 @@ export function CustomCalendar({
                 sx={{
                     flex: 1,
                     p: 0,
-                    pl: '290px', // grid starts after 290px sidebar
+                    pl: sidebarOffset,
                     position: 'relative',
                     overflow: 'visible',
                     '& .fc': {

@@ -88,7 +88,7 @@ export function LeadFollowupDetails({ title, subheader, list, onView }: Props) {
                 
                 <TableCell>Completed Status</TableCell>
 
-                <TableCell>Owner</TableCell>
+                <TableCell>Assigned To</TableCell>
 
                 <TableCell>Notes</TableCell>
 

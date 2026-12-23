@@ -18,8 +18,8 @@ type FiltersProps = {
     status: string;
     workflow_state: string;
     leads_from: string;
-    leads_type: string;
     service: string;
+    quality?: string;
     country: string;
     state: string;
     city: string;
@@ -184,61 +184,53 @@ export function LeadTableFiltersDrawer({
         </Stack>
     );
 
-    const renderLeadsType = (
+    const renderQuality = (
         <Stack spacing={1.5}>
             <Typography variant="subtitle2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                Lead Type
+                Quality
             </Typography>
-            <TextField
-                select
+            <Autocomplete
                 fullWidth
-                value={filters.leads_type}
-                onChange={(e) => handleFilterChange('leads_type', e.target.value)}
-                SelectProps={{
-                    MenuProps: {
-                        PaperProps: {
-                            sx: {
-                                maxHeight: 280,
-                                borderRadius: 1.5,
-                                boxShadow: (theme) => theme.customShadows?.z20 || theme.shadows[10],
-                            },
-                        },
-                    },
-                }}
                 size="small"
-                sx={{
-                    '& .MuiOutlinedInput-root': {
-                        borderRadius: 1.5,
-                        bgcolor: 'background.neutral',
-                        '&:hover': {
-                            bgcolor: 'action.hover',
-                        },
-                    },
-                }}
-            >
-                <MenuItem value="all">All Types</MenuItem>
-                <MenuItem value="Incoming">Incoming</MenuItem>
-                <MenuItem value="Outgoing">Outgoing</MenuItem>
-            </TextField>
+                options={['all', 'Hot', 'Average', 'Cold']}
+                getOptionLabel={(option) => (option === 'all' ? 'All Qualities' : option)}
+                value={filters.quality || 'all'}
+                onChange={(e, newValue) => handleFilterChange('quality', newValue || 'all')}
+                renderInput={(params) => (
+                    <TextField
+                        {...params}
+                        placeholder="Select Quality"
+                        sx={{
+                            '& .MuiOutlinedInput-root': {
+                                borderRadius: 1.5,
+                                bgcolor: 'background.neutral',
+                                '&:hover': {
+                                    bgcolor: 'action.hover',
+                                },
+                            },
+                        }}
+                    />
+                )}
+            />
         </Stack>
     );
 
     const renderService = (
         <Stack spacing={1.5}>
             <Typography variant="subtitle2" sx={{ color: 'text.primary', fontWeight: 600 }}>
-                Service
+                Requirement
             </Typography>
             <Autocomplete
                 fullWidth
                 size="small"
                 options={['all', ...options.services]}
-                getOptionLabel={(option) => (option === 'all' ? 'All Services' : option)}
+                getOptionLabel={(option) => (option === 'all' ? 'All Requirements' : option)}
                 value={filters.service || 'all'}
                 onChange={(e, newValue) => handleFilterChange('service', newValue || 'all')}
                 renderInput={(params) => (
                     <TextField
                         {...params}
-                        placeholder="Select Service"
+                        placeholder="Select Requirement"
                         sx={{
                             '& .MuiOutlinedInput-root': {
                                 borderRadius: 1.5,
@@ -381,8 +373,8 @@ export function LeadTableFiltersDrawer({
             <Scrollbar>
                 <Stack spacing={3} sx={{ p: 3 }}>
                     {renderWorkflowState}
-                    {renderLeadsType}
                     {renderLeadsFrom}
+                    {renderQuality}
                     {renderService}
                     {renderCountry}
                     {renderState}

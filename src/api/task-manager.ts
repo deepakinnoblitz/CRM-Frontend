@@ -25,8 +25,11 @@ export interface TaskManager {
     name: string;
     title: string;
     project?: string;
+    parent_task?: string;
+    weightage?: number;
     department?: string;
     fetch_from_department?: number;
+    start_date?: string;
     due_date?: string;
     due_time?: string;
     estimated_time?: number;
@@ -272,23 +275,27 @@ export async function deleteTaskManager(name: string): Promise<void> {
     }
 }
 
-export async function fetchProjects(search?: string): Promise<{ name: string; project: string }[]> {
+export async function fetchProjects(search?: string): Promise<{ name: string; project: string; project_name?: string }[]> {
     const filters: any[] = [];
     if (search) {
-        filters.push(['Project', 'project', 'like', `%${search}%`]);
+        filters.push(['Project Management', 'project_name', 'like', `%${search}%`]);
     }
 
     const query = new URLSearchParams({
-        doctype: "Project",
-        fields: JSON.stringify(["name", "project"]),
+        doctype: "Project Management",
+        fields: JSON.stringify(["name", "project_name"]),
         filters: JSON.stringify(filters),
-        limit_page_length: "1000",
-        order_by: "project asc"
+        limit_page_length: "0",
+        order_by: "project_name asc"
     });
 
     const res = await frappeRequest(`/api/method/frappe.client.get_list?${query.toString()}`);
     const data = await handleResponse(res);
-    return data.message || [];
+    return (data.message || []).map((p: any) => ({
+        name: p.name,
+        project: p.project_name || p.name,
+        project_name: p.project_name || p.name,
+    }));
 }
 
 export async function createProject(projectName: string) {
@@ -297,7 +304,7 @@ export async function createProject(projectName: string) {
     const res = await frappeRequest('/api/method/frappe.client.insert', {
         method: 'POST',
         headers,
-        body: JSON.stringify({ doc: { doctype: 'Project', project: projectName } }),
+        body: JSON.stringify({ doc: { doctype: 'Project Management', project_name: projectName } }),
     });
 
     if (!res.ok) {
@@ -306,6 +313,10 @@ export async function createProject(projectName: string) {
     }
 
     return (await res.json()).message;
+}
+
+export async function fetchSubTasks(parentTaskName: string): Promise<TaskManager[]> {
+    return fetchTaskManagerList([['Task Manager', 'parent_task', '=', parentTaskName]]);
 }
 
 export async function fetchDepartments(search?: string): Promise<{ name: string; department_name: string }[]> {

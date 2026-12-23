@@ -29,6 +29,8 @@ import { type Meeting, createMeeting, updateMeeting, deleteMeeting, getMeeting }
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/confirm-dialog';
 
+import { useAuth } from 'src/auth/auth-context';
+
 import MeetingNoteDialog from './meeting-note-dialog';
 
 // ----------------------------------------------------------------------
@@ -81,6 +83,8 @@ const INITIAL_MEETING_STATE: Partial<Meeting> = {
     accounts_name: '',
     enter_id: '',
     outgoing_call_status: 'Scheduled',
+    meeting_type: 'General',
+    meeting_owner: '',
     completed_meet_status: '',
     from: '',
     to: '',
@@ -94,6 +98,7 @@ const INITIAL_MEETING_STATE: Partial<Meeting> = {
 };
 
 export default function MeetingDialog({ open, onClose, selectedMeeting, initialData, onSuccess, canEdit = true, canDelete = true }: Props) {
+    const { user } = useAuth();
     const [meetingData, setMeetingData] = useState<Partial<Meeting>>(INITIAL_MEETING_STATE);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [snackbar, setSnackbar] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
@@ -244,6 +249,8 @@ export default function MeetingDialog({ open, onClose, selectedMeeting, initialD
                         title: fullMeeting.title,
                         meet_for: fullMeeting.meet_for || 'Lead',
                         outgoing_call_status: fullMeeting.outgoing_call_status || 'Scheduled',
+                        meeting_type: fullMeeting.meeting_type || 'General',
+                        meeting_owner: fullMeeting.meeting_owner || '',
                         completed_meet_status: fullMeeting.completed_meet_status || '',
                         enter_id: fullMeeting.enter_id || '',
                         from: fullMeeting.from.replace(' ', 'T'),
@@ -265,6 +272,7 @@ export default function MeetingDialog({ open, onClose, selectedMeeting, initialD
         } else if (initialData) {
             setMeetingData({
                 ...INITIAL_MEETING_STATE,
+                from: dayjs().format('YYYY-MM-DDTHH:mm'),
                 ...initialData,
             });
         } else {
@@ -273,7 +281,11 @@ export default function MeetingDialog({ open, onClose, selectedMeeting, initialD
                 from: dayjs().format('YYYY-MM-DDTHH:mm')
             });
         }
+        setFormErrors({});
+        setTimeErrors({});
     }, [selectedMeeting, initialData, open]);
+
+    const [timeErrors, setTimeErrors] = useState<{ start?: string; end?: string }>({});
 
     const handleSaveMeeting = async () => {
         const errors: { [key: string]: boolean } = {};
@@ -283,16 +295,35 @@ export default function MeetingDialog({ open, onClose, selectedMeeting, initialD
         if (meetingData.meet_for === 'Contact' && !meetingData.contact_name) errors.contact_name = true;
         if (meetingData.meet_for === 'Accounts' && !meetingData.accounts_name) errors.accounts_name = true;
 
-        if (Object.keys(errors).length > 0) {
+        const newTimeErrors: { start?: string; end?: string } = {};
+        const isScheduled = (meetingData.outgoing_call_status || 'Scheduled') === 'Scheduled';
+        if (!meetingData.from) {
+            newTimeErrors.start = 'Start Time is required';
+        } else if (isScheduled && dayjs(meetingData.from).isBefore(dayjs().subtract(1, 'minute'))) {
+            newTimeErrors.start = 'Scheduled Start Time cannot be in the past';
+        }
+        if (meetingData.from && meetingData.to && !dayjs(meetingData.to).isAfter(dayjs(meetingData.from))) {
+            newTimeErrors.end = 'End Time must be after Start Time';
+        }
+
+        if (Object.keys(errors).length > 0 || Object.keys(newTimeErrors).length > 0) {
             setFormErrors(errors);
-            setSnackbar({ open: true, message: 'Please fill in all required fields', severity: 'error' });
+            setTimeErrors(newTimeErrors);
+            const timeMsg = newTimeErrors.start || newTimeErrors.end;
+            setSnackbar({
+                open: true,
+                message: Object.keys(errors).length > 0 ? 'Please fill in all required fields' : (timeMsg || 'Invalid time schedule'),
+                severity: 'error',
+            });
             return;
         }
+        setTimeErrors({});
 
         try {
             setIsSubmitting(true);
             const formattedData = {
                 ...meetingData,
+                meeting_owner: meetingData.meeting_owner || user?.name || '',
                 from: meetingData.from?.replace('T', ' '),
                 to: meetingData.to?.replace('T', ' ') || undefined,
             };
@@ -545,6 +576,63 @@ export default function MeetingDialog({ open, onClose, selectedMeeting, initialD
                                                 </Select>
                                             </FormControl>
                                         </Grid>
+
+                                        <Grid size={{ xs: 12, md: 6 }}>
+                                            <FormControl fullWidth>
+                                                <InputLabel>Type</InputLabel>
+                                                <Select
+                                                    label="Type"
+                                                    value={meetingData.meeting_type || 'General'}
+                                                    MenuProps={{
+                                                        PaperProps: {
+                                                            sx: { '& .MuiMenuItem-root': { fontSize: '0.9rem' } }
+                                                        }
+                                                    }}
+                                                    onChange={(e) => setMeetingData({ ...meetingData, meeting_type: e.target.value as string })}
+                                                >
+                                                    <MenuItem value="General">General</MenuItem>
+                                                    <MenuItem value="Proposal Followup">Proposal Followup</MenuItem>
+                                                </Select>
+                                            </FormControl>
+                                        </Grid>
+
+                                        <Grid size={{ xs: 12, md: 6 }}>
+                                            <Autocomplete
+                                                fullWidth
+                                                options={userOptions}
+                                                ListboxProps={{
+                                                    sx: { '& .MuiAutocomplete-option': { fontSize: '0.9rem' } }
+                                                }}
+                                                getOptionLabel={(option) =>
+                                                    typeof option === 'string'
+                                                        ? option
+                                                        : `${option.full_name || option.name} (${option.name})`
+                                                }
+                                                value={
+                                                    userOptions.find((u) => u.name === (meetingData.meeting_owner || user?.name)) || null
+                                                }
+                                                onChange={(_, newValue) =>
+                                                    setMeetingData({ ...meetingData, meeting_owner: newValue?.name || '' })
+                                                }
+                                                renderInput={(params) => (
+                                                    <TextField {...params} label="Assign To" placeholder="Select User" />
+                                                )}
+                                                renderOption={(props, option) => (
+                                                    <li {...props} key={typeof option === 'string' ? option : option.name}>
+                                                        <Stack spacing={0.5} sx={{ py: 0.5 }}>
+                                                            <Typography variant="subtitle2" sx={{ color: 'text.primary', fontWeight: 600 }}>
+                                                                {typeof option === 'string' ? option : (option.full_name || option.name)}
+                                                            </Typography>
+                                                            {typeof option !== 'string' && option.name && (
+                                                                <Typography variant="caption" sx={{ color: 'text.secondary' }}>
+                                                                    ID: {option.name}
+                                                                </Typography>
+                                                            )}
+                                                        </Stack>
+                                                    </li>
+                                                )}
+                                            />
+                                        </Grid>
                                         {meetingData.outgoing_call_status === 'Completed' && (
                                             <Grid size={{ xs: 12, md: 6 }}>
                                                 <Autocomplete
@@ -634,7 +722,16 @@ export default function MeetingDialog({ open, onClose, selectedMeeting, initialD
                                             label="From"
                                             format="DD-MM-YYYY hh:mm A"
                                             value={meetingData.from ? dayjs(meetingData.from) : null}
-                                            onChange={(newValue) => setMeetingData({ ...meetingData, from: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' })}
+                                            onChange={(newValue) => {
+                                                setMeetingData({ ...meetingData, from: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' });
+                                                setTimeErrors((prev) => ({ ...prev, start: undefined }));
+                                            }}
+                                            slotProps={{
+                                                textField: {
+                                                    error: Boolean(timeErrors.start),
+                                                    helperText: timeErrors.start,
+                                                },
+                                            }}
                                             sx={{ width: '100%' }}
                                         />
                                     </Grid>
@@ -642,8 +739,18 @@ export default function MeetingDialog({ open, onClose, selectedMeeting, initialD
                                         <DateTimePicker
                                             label="To"
                                             format="DD-MM-YYYY hh:mm A"
+                                            minDateTime={meetingData.from ? dayjs(meetingData.from) : undefined}
                                             value={meetingData.to ? dayjs(meetingData.to) : null}
-                                            onChange={(newValue) => setMeetingData({ ...meetingData, to: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' })}
+                                            onChange={(newValue) => {
+                                                setMeetingData({ ...meetingData, to: newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '' });
+                                                setTimeErrors((prev) => ({ ...prev, end: undefined }));
+                                            }}
+                                            slotProps={{
+                                                textField: {
+                                                    error: Boolean(timeErrors.end),
+                                                    helperText: timeErrors.end,
+                                                },
+                                            }}
                                             sx={{ width: '100%' }}
                                         />
                                     </Grid>

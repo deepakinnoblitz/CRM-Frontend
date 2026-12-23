@@ -2,7 +2,6 @@ import dayjs from 'dayjs';
 import { useState, useEffect } from 'react';
 
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
@@ -21,6 +20,8 @@ import { getHRSettings } from 'src/api/hr-management';
 
 import { Iconify } from 'src/components/iconify';
 import { Scrollbar } from 'src/components/scrollbar';
+
+import { SalaryBreakdownCards } from './salary-breakdown-cards';
 
 // ----------------------------------------------------------------------
 
@@ -156,6 +157,8 @@ export function SalarySlipPreviewDialog({ open, onClose, onConfirm, data }: Prop
                             <InfoRow label="No of Unpaid Leave" value={data.no_of_leave || 0} action={renderInfoAction('unpaid_leave')} />
                             <InfoRow label="No of Paid Leave" value={data.no_of_paid_leave || 0} action={renderInfoAction('paid_leave')} />
                             <InfoRow label="LOP Days" value={data.lop_days || 0} action={renderInfoAction('lop')} />
+                            <InfoRow label="Extra Work Days" value={data.extra_work_days || 0} action={renderInfoAction('extra_work')} />
+                            <InfoRow label="Extra Work Pay" value={`${hrSettings.currency_symbol}${fNumber(data.extra_work_amount || 0, { locale: hrSettings.default_locale })}`} />
                         </>
                     )
                 })()}
@@ -244,38 +247,23 @@ export function SalarySlipPreviewDialog({ open, onClose, onConfirm, data }: Prop
 
     const renderSalaryBreakdown = (
         <Box sx={{ mb: 4 }}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 3 }}>
-                {/* Earnings */}
-                <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: (theme) => alpha(theme.palette.success.main, 0.04), border: (theme) => `1px solid ${alpha(theme.palette.success.main, 0.12)}` }}>
-                    <SectionHeader title="Earnings" icon="solar:wad-of-money-bold" color="success.main" />
-                    <Stack spacing={1.5}>
-                        {(data.earnings || []).map((item: any, idx: number) => (
-                            <AmountRow key={idx} label={item.component_name} amount={item.amount} hrSettings={hrSettings} />
-                        ))}
-                        {(!data.earnings || data.earnings.length === 0) && (
-                            <Typography variant="body2" sx={{ color: 'text.disabled', fontStyle: 'italic' }}>No earnings</Typography>
-                        )}
-                        <Divider sx={{ my: 1, borderStyle: 'dashed' }} />
-                        <AmountRow label="Gross Earnings" amount={data.gross_pay} isTotal color="success.main" hrSettings={hrSettings} />
-                    </Stack>
-                </Box>
-
-                {/* Deductions */}
-                <Box sx={{ p: 2.5, borderRadius: 2, bgcolor: (theme) => alpha(theme.palette.error.main, 0.04), border: (theme) => `1px solid ${alpha(theme.palette.error.main, 0.12)}` }}>
-                    <SectionHeader title="Deductions" icon="solar:hand-money-bold" color="error.main" />
-                    <Stack spacing={1.5}>
-                        {(data.deductions || []).map((item: any, idx: number) => (
-                            <AmountRow key={idx} label={item.component_name} amount={item.amount} hrSettings={hrSettings} />
-                        ))}
-                        <AmountRow label="LOP" amount={data.lop} hrSettings={hrSettings} />
-                        {(!data.deductions || data.deductions.length === 0) && data.lop === 0 && (
-                            <Typography variant="body2" sx={{ color: 'text.disabled', fontStyle: 'italic' }}>No deductions</Typography>
-                        )}
-                        <Divider sx={{ my: 1, borderStyle: 'dashed' }} />
-                        <AmountRow label="Total Deductions" amount={data.total_deduction} isTotal color="error.main" hrSettings={hrSettings} />
-                    </Stack>
-                </Box>
-            </Box>
+            <SalaryBreakdownCards
+                earnings={data.earnings || []}
+                deductions={data.deductions || []}
+                standardEarnings={data.standard_earnings || []}
+                standardDeductions={data.standard_deductions || []}
+                standardGrossPay={data.standard_gross_pay}
+                earnedGrossPay={data.grand_gross_pay ?? data.gross_pay ?? 0}
+                totalDeduction={data.total_deduction || 0}
+                lopAmount={data.lop || 0}
+                wfhDays={data.wfh_days || 0}
+                wfhSalaryPercentage={data.wfh_salary_percentage ?? 60}
+                extraWorkDays={data.extra_work_days || 0}
+                extraWorkAmount={data.extra_work_amount || 0}
+                sandwichLeaveDays={data.sandwich_leave_days || 0}
+                calcSource={data.calc_source}
+                showSnapshot={false}
+            />
         </Box>
     );
 
@@ -319,6 +307,7 @@ export function SalarySlipPreviewDialog({ open, onClose, onConfirm, data }: Prop
             case 'unpaid_leave': return bd.filter((d: any) => d.status.includes('Unpaid Leave'));
             case 'paid_leave': return bd.filter((d: any) => d.status.includes('Paid Leave'));
             case 'lop': return bd.filter((d: any) => d.status.includes('Absent') || d.status.includes('Unpaid Leave'));
+            case 'extra_work': return bd.filter((d: any) => (d.is_holiday || d.is_weekend) && d.status?.includes('Work'));
             default: return bd;
         }
     };
@@ -333,6 +322,7 @@ export function SalarySlipPreviewDialog({ open, onClose, onConfirm, data }: Prop
             case 'unpaid_leave': return "Unpaid Leaves";
             case 'paid_leave': return "Paid Leaves";
             case 'lop': return "LOP Days";
+            case 'extra_work': return "Extra Work Days";
             default: return "Attendance Breakdown";
         }
     };
@@ -350,7 +340,7 @@ export function SalarySlipPreviewDialog({ open, onClose, onConfirm, data }: Prop
 
     return (
         <>
-            <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 2, boxShadow: (themeVar) => themeVar.customShadows.z24, } }}>
+            <Dialog open={open} onClose={onClose} fullWidth maxWidth="lg" PaperProps={{ sx: { borderRadius: 2, boxShadow: (themeVar) => themeVar.customShadows.z24, } }}>
                 <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: (theme) => `1px solid ${theme.palette.divider}`, }}>
                     <Typography variant="h6" sx={{ fontWeight: 800 }}>Salary Slip Preview</Typography>
                     <IconButton onClick={onClose} sx={{ color: 'text.secondary' }}>
@@ -493,20 +483,6 @@ function InfoRow({ label, value, action }: { label: string; value: string | numb
     );
 }
 
-function AmountRow({ label, amount, isTotal = false, color, hrSettings }: { label: string; amount: number; isTotal?: boolean; color?: string, hrSettings: any }) {
-    return (
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography variant={isTotal ? 'subtitle2' : 'body2'} sx={{ color: isTotal ? (color || 'text.primary') : 'text.secondary', fontWeight: isTotal ? 700 : 500 }}>
-                {label}
-            </Typography>
-            <Typography variant={isTotal ? 'subtitle1' : 'body2'} sx={{ fontWeight: isTotal ? 800 : 600, color: color || 'inherit', display: 'flex', alignItems: 'center' }}>
-                <Box component="span" sx={{ fontFamily: "Arial, 'sans-serif'", mr: 0.5, fontSize: '0.9em', color: isTotal ? (color || 'text.primary') : 'text.primary' }}>{hrSettings.currency_symbol}</Box>
-                {fNumber(amount || 0, { locale: hrSettings.default_locale })}
-            </Typography>
-        </Box>
-    );
-}
-
 function SubHeader({ title }: { title: string }) {
     return (
         <Box
@@ -527,45 +503,6 @@ function SubHeader({ title }: { title: string }) {
                 }}
             >
                 {title}
-            </Typography>
-        </Box>
-    );
-}
-
-function PremiumDetailItem({ icon, label, value, sub, color }: { icon: string; label: string; value: string | number; sub: string; color?: string }) {
-    return (
-        <Box sx={{
-            p: 2,
-            borderRadius: 2,
-            bgcolor: 'background.paper',
-            border: (theme) => `1px solid ${alpha(theme.palette.divider, 0.5)}`,
-            boxShadow: (theme) => `0 2px 4px 0 ${alpha(theme.palette.common.black, 0.02)}`,
-            transition: (theme) => theme.transitions.create(['box-shadow', 'transform']),
-            '&:hover': {
-                transform: 'translateY(-2px)',
-                boxShadow: (theme) => `0 8px 16px -4px ${alpha(theme.palette.common.black, 0.08)}`,
-            }
-        }}>
-            <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mb: 1 }}>
-                <Box sx={{
-                    p: 0.75,
-                    borderRadius: 1,
-                    bgcolor: (theme) => color ? alpha(theme.palette[color.split('.')[0] as 'primary'].main, 0.1) : 'background.neutral',
-                    color: color || 'text.secondary',
-                    display: 'flex'
-                }}>
-                    <Iconify icon={icon as any} width={18} />
-                </Box>
-                <Typography variant="caption" sx={{ color: 'text.secondary', fontWeight: 700 }}>
-                    {label}
-                </Typography>
-            </Stack>
-
-            <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 0.5 }}>
-                {value}
-            </Typography>
-            <Typography variant="caption" sx={{ color: 'text.disabled', fontStyle: 'italic', display: 'block' }}>
-                {sub}
             </Typography>
         </Box>
     );

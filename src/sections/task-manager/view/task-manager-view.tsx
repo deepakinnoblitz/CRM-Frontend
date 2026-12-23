@@ -1,3 +1,5 @@
+import type { TaskManager} from 'src/api/task-manager';
+
 import { useSearchParams } from 'react-router-dom';
 import { useState, useEffect, useCallback } from 'react';
 
@@ -15,11 +17,8 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 
 import { useSocket } from 'src/hooks/use-socket';
 
-import { fDate } from 'src/utils/format-time';
-
 import { DashboardContent } from 'src/layouts/dashboard';
-import { deleteTaskManager } from 'src/api/task-manager';
-import { TaskManager, fetchTaskManagerList, updateTaskStatus, fetchProjects, fetchDepartments, fetchEmployees, getTaskManagerPermissions } from 'src/api/task-manager';
+import { fetchProjects , fetchEmployees, updateTaskStatus, fetchDepartments, deleteTaskManager, fetchTaskManagerList, getTaskManagerPermissions } from 'src/api/task-manager';
 
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/confirm-dialog';
@@ -31,7 +30,9 @@ import { TaskNewEditForm } from '../task-new-edit-form';
 import TaskKanbanBoard from '../kanban/task-kanban-board';
 import TaskDetailsDialog from '../kanban/task-details-dialog';
 import { TaskTableToolbar } from '../list/task-table-toolbar';
-import { TaskTableFiltersDrawer, TaskFiltersProps } from '../list/task-table-filters-drawer';
+import { TaskTableFiltersDrawer } from '../list/task-table-filters-drawer';
+
+import type { TaskFiltersProps } from '../list/task-table-filters-drawer';
 
 // ----------------------------------------------------------------------
 
@@ -100,6 +101,7 @@ export default function TaskManagerView() {
     });
 
     const [selectedTask, setSelectedTask] = useState<TaskManager | null>(null);
+    const [initialFormValues, setInitialFormValues] = useState<Partial<TaskManager> | null>(null);
     const [openDetails, setOpenDetails] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -119,6 +121,21 @@ export default function TaskManagerView() {
     useEffect(() => {
         getTasks();
     }, [getTasks]);
+
+    useEffect(() => {
+        if (searchParams.get('new') === '1') {
+            const projectParam = searchParams.get('project') || '';
+            const parentTaskParam = searchParams.get('parent_task') || '';
+            const titleParam = searchParams.get('title') || '';
+            setInitialFormValues({
+                project: projectParam,
+                parent_task: parentTaskParam,
+                title: titleParam,
+            });
+            setSelectedTask(null);
+            setOpenForm(true);
+        }
+    }, [searchParams]);
 
     // Load filter options and permissions once
     useEffect(() => {
@@ -208,7 +225,7 @@ export default function TaskManagerView() {
 
     // Users with Task Manager role get full access (all tasks, like HR).
     // Regular employees only see tasks assigned to them.
-    const isTaskManager = user?.roles?.includes('Task Manager') || user?.roles?.includes('HR') || user?.roles?.includes('Administrator');
+    const isTaskManager = user?.roles?.includes('Project Manager') || user?.roles?.includes('HR') || user?.roles?.includes('Administrator');
 
     const canSeeAll = isTaskManager && viewMode === 'all';
 
@@ -297,17 +314,6 @@ export default function TaskManagerView() {
                                 Kanban View
                             </ToggleButton>
                         </ToggleButtonGroup>
-
-                        {(canSeeAll || canCreateTask) && (
-                            <Button
-                                variant="contained"
-                                startIcon={<Iconify icon="mingcute:add-line" />}
-                                onClick={() => setOpenForm(true)}
-                                sx={{ bgcolor: '#08a3cd', color: 'common.white', '&:hover': { bgcolor: '#068fb3' } }}
-                            >
-                                New Task
-                            </Button>
-                        )}
                     </Stack>
                 </Stack>
 
@@ -384,8 +390,10 @@ export default function TaskManagerView() {
                 onClose={() => {
                     setOpenForm(false);
                     setSelectedTask(null);
+                    setInitialFormValues(null);
                 }}
                 currentTask={selectedTask}
+                initialValues={initialFormValues}
                 onSuccess={getTasks}
             />
 

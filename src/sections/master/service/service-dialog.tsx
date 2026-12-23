@@ -53,8 +53,8 @@ export function ServiceDialog({ open, onClose, onSuccess, currentService }: Prop
 
   const handleSubmit = async () => {
     if (!serviceName.trim()) {
-      setError('Service Name');
-      setSnackbar({ open: true, message: 'Service Name is required', severity: 'error' });
+      setError('Requirement Name');
+      setSnackbar({ open: true, message: 'Requirement Name is required', severity: 'error' });
       return;
     }
 
@@ -98,7 +98,7 @@ export function ServiceDialog({ open, onClose, onSuccess, currentService }: Prop
       }}
     >
       <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Typography variant="h6">{currentService ? 'Edit Service' : 'New Service'}</Typography>
+        <Typography variant="h6">{currentService ? 'Edit Requirement' : 'New Requirement'}</Typography>
         <IconButton
           aria-label="close"
           onClick={onClose}
@@ -123,21 +123,21 @@ export function ServiceDialog({ open, onClose, onSuccess, currentService }: Prop
           <TextField
             required
             fullWidth
-            label="Service Name"
+            label="Requirement Name"
             value={serviceName}
             onChange={(e) => {
               setServiceName(e.target.value);
-              if (error === 'Service Name') setError('');
+              if (error === 'Requirement Name') setError('');
             }}
-            error={error === 'Service Name'}
-            helperText={error === 'Service Name' ? 'Service Name is required' : ''}
+            error={error === 'Requirement Name'}
+            helperText={error === 'Requirement Name' ? 'Requirement Name is required' : ''}
             disabled={loading}
             placeholder="e.g. Web Development"
           />
 
           <TextField
             fullWidth
-            label="Service ID"
+            label="Requirement ID"
             value={serviceId}
             onChange={(e) => {
               setServiceId(e.target.value);

@@ -41,17 +41,23 @@ export type NavItem = {
 };
 
 
+// ----------------------  Project Management NavItem ------------------------------------
+export const projectManagementNavItem: NavItem = {
+  title: 'Project Management',
+  path: '/projects',
+  icon: <FaTasks size={18} />,
+  children: [
+    { title: 'Project', path: '/projects' },
+    { title: 'Task List', path: '/task-manager?view=all' },
+  ],
+};
+
 // ----------------------  HR NavBar ---------------------------------------------------
 export const hrNavData = [
   {
     title: 'HR Dashboard',
     path: '/',
     icon: <IoHomeOutline size={18} />,
-  },
-  {
-    title: 'Task Manager',
-    path: '/task-manager?view=all',
-    icon: <FaTasks size={18} />,
   },
   {
     title: 'Employee Records',
@@ -385,7 +391,7 @@ export const crmAndSalesNavData = [
     path: '/master',
     icon: <IoMdFolderOpen size={22} />,
     children: [
-      { title: 'Lead From', path: '/master/lead-from' },
+      { title: 'Lead Source', path: '/master/lead-from' },
       { title: 'Service', path: '/master/service' },
       { title: 'Item', path: '/master/item' },
       { title: 'Payment Terms', path: '/master/payment-terms' },
@@ -428,6 +434,167 @@ export const commonNavData = [
   },
 ];
 
+// ----------------------  Telecalling Sales NavBar ---------------------------------------------------
+export const telecallingNavData: NavItem[] = [
+  {
+    title: 'Dashboard',
+    path: '/',
+    icon: <IoHomeOutline size={18} />,
+  },
+  {
+    title: 'Leads',
+    path: '/leads',
+    icon: <RiUserAddLine size={20} />,
+  },
+  {
+    title: 'Masters',
+    path: '/master',
+    icon: <IoMdFolderOpen size={22} />,
+    children: [
+      { title: 'Lead Source', path: '/master/lead-from' },
+      { title: 'Requirement', path: '/master/service' },
+      { title: 'Call Status', path: '/master/call-status' },
+      { title: 'Meeting Status', path: '/master/meeting-status' },
+    ],
+  },
+  {
+    title: 'Reports',
+    path: '/reports',
+    icon: <TbReport size={22} />,
+    children: [
+      { title: 'Lead Report', path: '/reports/lead' },
+      { title: 'Calls Report', path: '/reports/calls' },
+      { title: 'Meeting Report', path: '/reports/meeting' }
+    ],
+  },
+];
+
+
+// ----------------------  Technical Sales NavBar ---------------------------------------------------
+const TECHNICAL_SALES_EXCLUDED_TITLES = new Set([
+  'Prospects',
+  'Purchases',
+  'Mail Automation',
+  'WhatsApp Automation',
+  'Lead Integration',
+]);
+
+const TECHNICAL_SALES_EXCLUDED_MASTERS = new Set([
+  'Item',
+  'Payment Terms',
+  'Payment Type',
+  'Tax Types',
+  'Company Bank Account',
+  'Email Template Category',
+  'WhatsApp Template Category',
+]);
+
+const TECHNICAL_SALES_EXCLUDED_REPORTS = new Set([
+  'Prospects Report',
+  'Estimation Report',
+  'Invoice Report',
+  'Purchase Report',
+  'Invoice Collection Summary',
+  'Purchase Settlement Report',
+]);
+
+export const technicalSalesNavData: NavItem[] = crmAndSalesNavData
+  .filter((item) => !TECHNICAL_SALES_EXCLUDED_TITLES.has(item.title))
+  .map((item) => {
+    if (item.title === 'Masters' && item.children) {
+      return {
+        ...item,
+        children: item.children
+          .filter((c) => !TECHNICAL_SALES_EXCLUDED_MASTERS.has(c.title))
+          .map((c) => (c.title === 'Service' ? { ...c, title: 'Requirement' } : c)),
+      };
+    }
+    if (item.title === 'Reports' && item.children) {
+      return {
+        ...item,
+        children: item.children.filter((c) => !TECHNICAL_SALES_EXCLUDED_REPORTS.has(c.title)),
+      };
+    }
+    return item;
+  });
+
+
+// ----------------------  Tender Department NavBar ---------------------------------------------------
+export const tenderNavData: NavItem[] = [
+  {
+    title: 'Dashboard',
+    path: '/',
+    icon: <IoHomeOutline size={18} />,
+  },
+  {
+    title: 'Tender Register',
+    path: '/tenders',
+    icon: <HiOutlineDocumentText size={18} />,
+  },
+  {
+    title: 'Tender Sources',
+    path: '/tender-sources',
+    icon: <IoMdFolderOpen size={18} />,
+  },
+  {
+    title: 'Reports',
+    path: '/reports',
+    icon: <TbReport size={22} />,
+    children: [
+      { title: 'Tender Report', path: '/reports/tender' },
+    ],
+  },
+];
+
+
+// ----------------------  HR Recruiter NavBar ---------------------------------------------------
+export const hrRecruiterNavData: NavItem[] = [
+  {
+    title: 'Dashboard',
+    path: '/',
+    icon: <IoHomeOutline size={18} />,
+  },
+  {
+    title: 'Employee Records',
+    path: '/employee',
+    icon: <LuUsersRound size={18} />,
+    children: [
+      { title: 'Employee List', path: '/employee' },
+      { title: 'Users List', path: '/users' },
+    ],
+  },
+  {
+    title: 'Job Opening List',
+    path: '/job-openings',
+    icon: <LuUserRoundSearch size={18} />,
+  },
+  {
+    title: 'Job Applicant List',
+    path: '/job-applicants',
+    icon: <LuUsersRound size={18} />,
+  },
+  {
+    title: 'Interview List',
+    path: '/interviews',
+    icon: <RiCalendarScheduleLine size={18} />,
+  },
+  {
+    title: 'Employee Referral List',
+    path: '/employee-referrals?view=hr',
+    icon: <RiUserAddLine size={18} />,
+  },
+  {
+    title: 'Masters',
+    path: '/department',
+    icon: <IoMdFolderOpen size={22} />,
+    children: [
+      { title: 'Department', path: '/department' },
+      { title: 'Designation', path: '/designation' },
+      { title: 'Blood Group', path: '/blood-group' },
+    ],
+  },
+];
+
 
 // Helper function to check if user has any valid role
 export function hasValidRole(roles: string[] = []): boolean {
@@ -435,7 +602,7 @@ export function hasValidRole(roles: string[] = []): boolean {
     return true;
   }
 
-  const validRolePatterns = ['HR', 'Employee', 'Sales', 'CRM User', 'CRM And Sales'];
+  const validRolePatterns = ['HR', 'HR Recruiter', 'Employee', 'Sales', 'CRM User', 'CRM And Sales', 'Telecalling', 'Technical Sales', 'Tender Department', 'Project Manager'];
   const hasValid = roles.some((role) => {
     const matches = validRolePatterns.includes(role);
     return matches;
@@ -475,6 +642,7 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
         if (lower === 'daily log' || lower === 'my daily log') return 'daily_log';
         if (lower === 'wfh attendance' || lower === 'my wfh attendance') return 'wfh_attendance';
         if (lower === 'sales target entry') return 'sales_target_entry';
+        if (lower === 'project management' || lower === 'project manager' || lower === 'task list') return 'task_manager';
         if (lower === 'calendar') return 'events';
         return lower.replace(/\s+/g, '_');
       };
@@ -571,6 +739,13 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
       addItems(employeeNavData);
       addItems(crmAndSalesNavData);
     }
+    if (roles.some((r) => r.toLowerCase() === 'project manager')) {
+      const filteredPm = filterItem(projectManagementNavItem);
+      if (filteredPm) {
+        const dashIdx = mergedNav.findIndex((i) => i.path === '/');
+        mergedNav.splice(dashIdx >= 0 ? dashIdx + 1 : 0, 0, filteredPm);
+      }
+    }
     return { hasAccess: true, navData: mergedNav };
   }
 
@@ -582,9 +757,9 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
 
   if (view === 'HR' && hasHR) {
     let filteredHrNav = hrNavData;
-    if (!hasRole('Task Manager')) {
+    if (!hasRole('Project Manager')) {
       filteredHrNav = hrNavData.filter(
-        (item) => item.title !== 'Task Manager' && item.title !== 'Employee Evaluation'
+        (item) => item.title !== 'Project Management' && item.title !== 'Employee Evaluation'
       );
     }
     addItems(filteredHrNav);
@@ -596,9 +771,9 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     // Default logic (merged or first available)
     if (hasHR) {
       let filteredHrNav = hrNavData;
-      if (!hasRole('Task Manager')) {
+      if (!hasRole('Project Manager')) {
         filteredHrNav = hrNavData.filter(
-          (item) => item.title !== 'Task Manager' && item.title !== 'Employee Evaluation'
+          (item) => item.title !== 'Project Management' && item.title !== 'Employee Evaluation'
         );
       }
       addItems(filteredHrNav);
@@ -606,20 +781,71 @@ export function getNavData(user: any = null, view?: 'HR' | 'CRM', settings?: any
     }
 
     if (hasRole('Employee')) {
-      const processedEmployeeNav = [...employeeNavData];
-      if (hasRole('Task Manager')) {
-        const taskManagerItem = hrNavData.find((item) => item.title === 'Task Manager');
-        if (taskManagerItem) {
-          processedEmployeeNav.splice(1, 0, taskManagerItem);
-        }
-      }
-      addItems(processedEmployeeNav);
+      addItems(employeeNavData);
       hasCustomRole = true;
     }
 
     if (hasRole('CRM And Sales')) {
       addItems(crmAndSalesNavData);
       hasCustomRole = true;
+    }
+
+    if (hasRole('Telecalling')) {
+      addItems(telecallingNavData);
+      hasCustomRole = true;
+    }
+
+    if (hasRole('Technical Sales')) {
+      addItems(technicalSalesNavData);
+      hasCustomRole = true;
+    }
+
+    if (hasRole('Tender Department')) {
+      addItems(tenderNavData);
+      hasCustomRole = true;
+    }
+
+    if (hasRole('HR Recruiter')) {
+      addItems(hrRecruiterNavData);
+      hasCustomRole = true;
+    }
+  }
+
+  if (hasRole('Project Manager')) {
+    if (!hasCustomRole) {
+      addItems([
+        {
+          title: 'Dashboard',
+          path: '/',
+          icon: <IoHomeOutline size={18} />,
+        },
+      ]);
+      hasCustomRole = true;
+    }
+    const filteredPm = filterItem(projectManagementNavItem);
+    if (filteredPm && !mergedNav.some((i) => i.title === 'Project Management')) {
+      const dashIdx = mergedNav.findIndex((i) => i.path === '/');
+      mergedNav.splice(dashIdx >= 0 ? dashIdx + 1 : 0, 0, filteredPm);
+    }
+
+    const pmReportChildren = [
+      { title: 'Project Report', path: '/reports/project' },
+      { title: 'Task Report', path: '/reports/task-manager' },
+    ];
+    const existingReports = mergedNav.find((i) => i.title === 'Reports');
+    if (existingReports) {
+      const existingPaths = new Set((existingReports.children || []).map((c) => c.path));
+      const newChildren = pmReportChildren.filter((c) => !existingPaths.has(c.path));
+      if (newChildren.length > 0) {
+        existingReports.children = [...(existingReports.children || []), ...newChildren];
+      }
+    } else {
+      mergedNav.push({
+        title: 'Reports',
+        path: '/reports',
+        icon: <TbReport size={22} />,
+        children: pmReportChildren,
+      });
     }
   }
 

@@ -31,6 +31,8 @@ import CircularProgress from '@mui/material/CircularProgress';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
+import { useRouter } from 'src/routes/hooks';
+
 import { fDate } from 'src/utils/format-time';
 import { frappeRequest } from 'src/utils/csrf';
 import { fNumber } from 'src/utils/format-number';
@@ -38,7 +40,7 @@ import { fNumber } from 'src/utils/format-number';
 import { getDoctypeList } from 'src/api/leads';
 import { getHRSettings } from 'src/api/hr-management';
 import { DashboardContent } from 'src/layouts/dashboard';
-import { fetchSalarySlips, getSalarySlipWithDetails, fetchSalarySlipsWithDetails } from 'src/api/salary-slips';
+import { fetchSalarySlips, fetchSalarySlipsWithDetails } from 'src/api/salary-slips';
 
 import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
@@ -46,12 +48,11 @@ import { Scrollbar } from 'src/components/scrollbar';
 
 import { useAuth } from 'src/auth/auth-context';
 
-import { SalarySlipDetailsDialog } from '../../salary-slips/salary-slip-details-dialog';
-
 // ----------------------------------------------------------------------
 
 export function SalarySlipReportView() {
     const theme = useTheme();
+    const router = useRouter();
     const { user } = useAuth();
     const actionPerms = user?.permissions?.actions?.salary_slip_report;
     const hasCustomPerms = !!user?.permissions?.custom_permissions_assigned && !!actionPerms;
@@ -87,8 +88,7 @@ export function SalarySlipReportView() {
     const [selected, setSelected] = useState<string[]>([]);
 
     // Details Dialog
-    const [openDetails, setOpenDetails] = useState(false);
-    const [selectedSlip, setSelectedSlip] = useState<any>(null);
+
 
     useEffect(() => {
         if (user && user.roles) {
@@ -515,15 +515,8 @@ export function SalarySlipReportView() {
         }
     };
 
-    const handleViewDetails = async (name: string) => {
-        try {
-            const details = await getSalarySlipWithDetails(name);
-            setSelectedSlip(details);
-            setOpenDetails(true);
-        } catch (error) {
-            console.error('Failed to fetch details:', error);
-            enqueueSnackbar('Failed to load salary slip details', { variant: 'error' });
-        }
+    const handleViewDetails = (name: string) => {
+        router.push(`/salary-slips/${name}/view`);
     };
 
     const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -830,15 +823,6 @@ export function SalarySlipReportView() {
                     />
                 </Card>
             </Stack>
-
-            <SalarySlipDetailsDialog
-                open={openDetails}
-                onClose={() => {
-                    setOpenDetails(false);
-                    setSelectedSlip(null);
-                }}
-                slip={selectedSlip}
-            />
         </DashboardContent>
     );
 }

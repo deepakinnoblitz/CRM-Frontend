@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { IoList } from "react-icons/io5";
 import { MuiTelInput } from 'mui-tel-input';
 import { IoMdCloudDownload } from "react-icons/io";
@@ -25,6 +26,7 @@ import TableBody from '@mui/material/TableBody';
 import TextField from '@mui/material/TextField';
 import TableCell from '@mui/material/TableCell';
 import Typography from '@mui/material/Typography';
+import InputLabel from '@mui/material/InputLabel';
 import LoadingButton from '@mui/lab/LoadingButton';
 import FormControl from '@mui/material/FormControl';
 import DialogTitle from '@mui/material/DialogTitle';
@@ -33,7 +35,10 @@ import DialogActions from '@mui/material/DialogActions';
 import TableContainer from '@mui/material/TableContainer';
 import TablePagination from '@mui/material/TablePagination';
 import CircularProgress from '@mui/material/CircularProgress';
+import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
+import { DateTimePicker } from '@mui/x-date-pickers/DateTimePicker';
 import Autocomplete, { createFilterOptions } from '@mui/material/Autocomplete';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 
 import { useLeads, useKanbanLeads } from 'src/hooks/useLeads';
 
@@ -72,15 +77,22 @@ import { ContactDetailsDialog } from '../../report/contact/contact-details-dialo
 const filter = createFilterOptions<any>();
 
 export function LeadView() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const table = useTable();
+  const userRoles: string[] = user?.roles || [];
+  const isTechnicalSales =
+    userRoles.some((r) => r.toLowerCase() === 'technical sales') &&
+    !userRoles.some((r) => ['administrator', 'system manager'].includes(r.toLowerCase()));
+  const urlQuality = new URLSearchParams(window.location.search).get('quality');
+
   const [filterName, setFilterName] = useState('');
   const [filters, setFilters] = useState({
     status: 'all',
     workflow_state: 'all',
     leads_from: 'all',
-    leads_type: 'all',
     service: 'all',
+    quality: urlQuality || (isTechnicalSales ? 'Hot' : 'all'),
     country: 'all',
     state: 'all',
     city: 'all',
@@ -96,9 +108,9 @@ export function LeadView() {
     { value: 'In Negotiation', label: 'In Negotiation' },
     { value: 'Follow-up Scheduled', label: 'Follow-up Scheduled' },
     { value: 'On Hold', label: 'On Hold' },
-    { value: 'Not Interested', label: 'Not Interested' },
     { value: 'In Active', label: 'In Active' },
-    { value: 'Closed', label: 'Closed' },
+    { value: 'Not Interested', label: 'Not Interested' },
+    { value: 'Project Awarded', label: 'Project Awarded' },
   ];
 
   const [openCreate, setOpenCreate] = useState(false);
@@ -114,11 +126,14 @@ export function LeadView() {
   const [gstin, setGstin] = useState('');
   const [phoneNumbers, setPhoneNumbers] = useState<{ phone: string }[]>([{ phone: '' }]);
   const [emails, setEmails] = useState<{ email: string }[]>([{ email: '' }]);
-  const [leadsType, setLeadsType] = useState('Incoming');
   const [leadsFrom, setLeadsFrom] = useState('');
   const [service, setService] = useState('');
-  const [country, setCountry] = useState('');
-  const [state, setState] = useState('');
+  const [requirementNotes, setRequirementNotes] = useState('');
+  const [quality, setQuality] = useState('');
+  const [enquiryDateTime, setEnquiryDateTime] = useState('');
+  const [responseDateTime, setResponseDateTime] = useState('');
+  const [country, setCountry] = useState('India');
+  const [state, setState] = useState('Tamil Nadu');
   const [city, setCity] = useState('');
   const [workflowState, setWorkflowState] = useState('');
   const [status, setStatus] = useState('Not Converted');
@@ -178,7 +193,6 @@ export function LeadView() {
   const [openConvertConfirm, setOpenConvertConfirm] = useState(false);
 
   // Permissions State
-  const { user } = useAuth();
   const [permissions, setPermissions] = useState<{ read: boolean; write: boolean; delete: boolean }>({
     read: true,
     write: true,
@@ -260,8 +274,8 @@ export function LeadView() {
       status: 'all',
       workflow_state: 'all',
       leads_from: 'all',
-      leads_type: 'all',
       service: 'all',
+      quality: isTechnicalSales ? 'Hot' : 'all',
       country: 'all',
       state: 'all',
       city: 'all',
@@ -273,8 +287,8 @@ export function LeadView() {
     filters.status !== 'all' ||
     filters.workflow_state !== 'all' ||
     filters.leads_from !== 'all' ||
-    filters.leads_type !== 'all' ||
     filters.service !== 'all' ||
+    filters.quality !== (isTechnicalSales ? 'Hot' : 'all') ||
     filters.country !== 'all' ||
     filters.state !== 'all' ||
     filters.city !== 'all' ||
@@ -377,6 +391,11 @@ export function LeadView() {
 
   const handleOpenCreate = (initialWorkflowState?: any) => {
     setViewOnly(false);
+    setCurrentLeadId(null);
+    setEnquiryDateTime(dayjs().format('YYYY-MM-DD HH:mm:ss'));
+    setCountry('India');
+    setState('Tamil Nadu');
+    setCity('');
     setOpenCreate(true);
     if (initialWorkflowState && typeof initialWorkflowState === 'string') {
       setWorkflowState(initialWorkflowState);
@@ -394,11 +413,14 @@ export function LeadView() {
     setGstin('');
     setPhoneNumbers([{ phone: '' }]);
     setEmails([{ email: '' }]);
-    setLeadsType('Incoming');
     setLeadsFrom('');
     setService('');
-    setCountry('');
-    setState('');
+    setRequirementNotes('');
+    setQuality('');
+    setEnquiryDateTime('');
+    setResponseDateTime('');
+    setCountry('India');
+    setState('Tamil Nadu');
     setCity('');
     setWorkflowState('');
     setStatus('Not Converted');
@@ -487,7 +509,7 @@ export function LeadView() {
       setLeadsFromOptions(prev => [...prev, newLeadFromName.trim()]);
       setLeadsFrom(newLeadFromName.trim());
       setCreateLeadFromOpen(false);
-      setSnackbar({ open: true, message: 'Lead From created successfully', severity: 'success' });
+      setSnackbar({ open: true, message: 'Lead Source created successfully', severity: 'success' });
     } catch (err: any) {
       console.error(err);
       const friendlyMsg = getFriendlyErrorMessage(err);
@@ -510,13 +532,9 @@ export function LeadView() {
       newErrors.companyName = true;
       missingFields.push('Company Name');
     }
-    if (!leadsType) {
-      newErrors.leadsType = true;
-      missingFields.push('Leads Type');
-    }
     if (!leadsFrom) {
       newErrors.leadsFrom = true;
-      missingFields.push('Leads From');
+      missingFields.push('Lead Source');
     }
     const primaryPhone = phoneNumbers[0]?.phone;
     if (!primaryPhone || !primaryPhone.trim()) {
@@ -565,9 +583,12 @@ export function LeadView() {
         phone_numbers: formattedPhoneNumbers,
         email: formattedEmails.length > 0 ? formattedEmails[0].email : '',
         emails: formattedEmails,
-        leads_type: leadsType as any,
         leads_from: leadsFrom,
         service,
+        requirement_notes: requirementNotes,
+        quality,
+        enquiry_date_time: enquiryDateTime || undefined,
+        response_date_time: responseDateTime || undefined,
         country,
         state,
         city,
@@ -641,9 +662,12 @@ export function LeadView() {
       } else {
         setEmails([{ email: getString(fullLead.email) || '' }]);
       }
-      setLeadsType(getString(fullLead.leads_type) || 'Incoming');
       setLeadsFrom(getString(fullLead.leads_from) || '');
       setService(getString(fullLead.service) || '');
+      setRequirementNotes(getString(fullLead.requirement_notes) || '');
+      setQuality(getString(fullLead.quality) || '');
+      setEnquiryDateTime(getString(fullLead.enquiry_date_time) || '');
+      setResponseDateTime(getString(fullLead.response_date_time) || '');
       setCountry(getString(fullLead.country) || '');
       setState(getString(fullLead.state) || '');
       setCity(getString(fullLead.city) || '');
@@ -681,9 +705,12 @@ export function LeadView() {
         } else {
           setEmails([{ email: getString(fallbackRow.email) || '' }]);
         }
-        setLeadsType(getString(fallbackRow.leads_type) || 'Incoming');
         setLeadsFrom(getString(fallbackRow.leads_from) || '');
         setService(getString(fallbackRow.service) || '');
+        setRequirementNotes(getString(fallbackRow.requirement_notes) || '');
+        setQuality(getString(fallbackRow.quality) || '');
+        setEnquiryDateTime(getString(fallbackRow.enquiry_date_time) || '');
+        setResponseDateTime(getString(fallbackRow.response_date_time) || '');
         setCountry(getString(fallbackRow.country) || '');
         setState(getString(fallbackRow.state) || '');
         setCity(getString(fallbackRow.city) || '');
@@ -758,6 +785,26 @@ export function LeadView() {
                 gridTemplateColumns: { xs: 'repeat(1, 1fr)', sm: 'repeat(2, 1fr)' },
               }}
             >
+              <LocalizationProvider dateAdapter={AdapterDayjs}>
+                <DateTimePicker
+                  label="Enquiry Date & Time"
+                  value={enquiryDateTime ? dayjs(enquiryDateTime) : null}
+                  onChange={(newValue) => setEnquiryDateTime(newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '')}
+                  disabled={viewOnly}
+                  format="DD-MM-YYYY hh:mm A"
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+
+                <DateTimePicker
+                  label="Response Date & Time"
+                  value={responseDateTime ? dayjs(responseDateTime) : null}
+                  onChange={(newValue) => setResponseDateTime(newValue ? newValue.format('YYYY-MM-DD HH:mm:ss') : '')}
+                  disabled={viewOnly}
+                  format="DD-MM-YYYY hh:mm A"
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+              </LocalizationProvider>
+
               <TextField
                 fullWidth
                 label="Lead Name"
@@ -785,43 +832,6 @@ export function LeadView() {
                 helperText={validationErrors.companyName ? 'Company Name is required' : ''}
                 slotProps={{ input: { readOnly: viewOnly } }}
               />
-
-              <TextField
-                fullWidth
-                label="GSTIN"
-                value={gstin}
-                onChange={(e) => setGstin(e.target.value)}
-                slotProps={{ input: { readOnly: viewOnly } }}
-              />
-
-              <TextField
-                select
-                fullWidth
-                label="Leads Type"
-                value={leadsType}
-                onChange={(e) => {
-                  setLeadsType(e.target.value as any);
-                  if (e.target.value) setValidationErrors(prev => ({ ...prev, leadsType: false }));
-                }}
-                required
-                disabled={viewOnly}
-                error={!!validationErrors.leadsType}
-                helperText={validationErrors.leadsType ? 'Leads Type is required' : ''}
-                SelectProps={{
-                  MenuProps: {
-                    PaperProps: {
-                      sx: {
-                        marginTop: 0.5,
-                        boxShadow: (theme) => theme.customShadows.z20,
-                        borderRadius: 1.5,
-                      }
-                    }
-                  }
-                }}
-              >
-                <MenuItem value="Incoming">Incoming</MenuItem>
-                <MenuItem value="Outgoing">Outgoing</MenuItem>
-              </TextField>
 
               <Stack spacing={3} sx={{ gridColumn: { xs: 'span 1', sm: 'span 1' } }}>
                 {phoneNumbers.map((item, index) => (
@@ -926,6 +936,14 @@ export function LeadView() {
                 ))}
               </Stack>
 
+              <TextField
+                fullWidth
+                label="GSTIN"
+                value={gstin}
+                onChange={(e) => setGstin(e.target.value)}
+                slotProps={{ input: { readOnly: viewOnly } }}
+              />
+
               <Autocomplete
                 fullWidth
                 disabled={viewOnly}
@@ -956,7 +974,7 @@ export function LeadView() {
                   } else if (inputValue === '') {
                     filtered.push({
                       inputValue: '',
-                      label: '+ Create Lead From',
+                      label: '+ Create Lead Source',
                       isNew: true,
                     });
                   }
@@ -987,7 +1005,7 @@ export function LeadView() {
                         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ py: 0.5 }}>
                           <Iconify icon={"solar:add-circle-bold" as any} width={24} />
                           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Lead From'}
+                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Lead Source'}
                           </Typography>
                         </Stack>
                       ) : (
@@ -999,14 +1017,13 @@ export function LeadView() {
                 renderInput={(params) => (
                   <TextField
                     {...params}
-                    label="Leads From"
+                    label="Lead Source"
                     required
                     error={!!validationErrors.leadsFrom}
-                    helperText={validationErrors.leadsFrom ? 'Leads From is required' : ''}
+                    helperText={validationErrors.leadsFrom ? 'Lead Source is required' : ''}
                   />
                 )}
               />
-
 
               <Autocomplete
                 fullWidth
@@ -1037,7 +1054,7 @@ export function LeadView() {
                   } else if (inputValue === '') {
                     filtered.push({
                       inputValue: '',
-                      label: '+ Create Service',
+                      label: '+ Create Requirement',
                       isNew: true,
                     });
                   }
@@ -1068,7 +1085,7 @@ export function LeadView() {
                         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ py: 0.5 }}>
                           <Iconify icon={"solar:add-circle-bold" as any} width={24} />
                           <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
-                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Service'}
+                            {option.inputValue ? `Create "${option.inputValue}"` : 'Create Requirement'}
                           </Typography>
                         </Stack>
                       ) : (
@@ -1077,15 +1094,41 @@ export function LeadView() {
                     </Box>
                   );
                 }}
-                renderInput={(params) => <TextField {...params} label="Service" />}
+                renderInput={(params) => <TextField {...params} label="Requirement" />}
               />
+
+              <FormControl fullWidth disabled={viewOnly}>
+                <InputLabel id="lead-quality-select-label">Quality</InputLabel>
+                <Select
+                  labelId="lead-quality-select-label"
+                  label="Quality"
+                  value={quality}
+                  onChange={(e) => setQuality(e.target.value)}
+                >
+                  <MenuItem value="">
+                    <em>None</em>
+                  </MenuItem>
+                  <MenuItem value="Hot">Hot</MenuItem>
+                  <MenuItem value="Average">Average</MenuItem>
+                  <MenuItem value="Cold">Cold</MenuItem>
+                </Select>
+              </FormControl>
 
               <Autocomplete
                 fullWidth
                 disabled={viewOnly}
                 options={countryOptions.filter(o => o !== '')}
                 value={country}
-                onChange={(e, newValue) => setCountry(newValue || '')}
+                onChange={(e, newValue) => {
+                  const val = newValue || '';
+                  setCountry(val);
+                  if (val === 'India') {
+                    setState('Tamil Nadu');
+                  } else {
+                    setState('');
+                    setCity('');
+                  }
+                }}
                 renderInput={(params) => <TextField {...params} label="Country" />}
               />
 
@@ -1139,6 +1182,17 @@ export function LeadView() {
                 rows={3}
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
+                sx={{ gridColumn: { sm: 'span 2' } }}
+                slotProps={{ input: { readOnly: viewOnly } }}
+              />
+
+              <TextField
+                fullWidth
+                label="Requirement Notes"
+                multiline
+                rows={3}
+                value={requirementNotes}
+                onChange={(e) => setRequirementNotes(e.target.value)}
                 sx={{ gridColumn: { sm: 'span 2' } }}
                 slotProps={{ input: { readOnly: viewOnly } }}
               />
@@ -1552,12 +1606,12 @@ export function LeadView() {
                   showIndex
                   headLabel={[
                     { id: 'lead_name', label: 'Name', width: 260, minWidth: 240 },
-                    { id: 'service', label: 'Service', minWidth: 180 },
+                    { id: 'service', label: 'Requirement', minWidth: 180 },
+                    { id: 'quality', label: 'Quality', minWidth: 110 },
                     { id: 'phone_number', label: 'Phone', width: 180, minWidth: 160 },
                     { id: 'workflow_state', label: 'Status' },
                     { id: 'company_name', label: 'Company', width: 260, minWidth: 240 },
-                    { id: 'leads_type', label: 'Leads Type', minWidth: 120 },
-                    { id: 'leads_from', label: 'Leads From', minWidth: 120 },
+                    { id: 'leads_from', label: 'Lead Source', minWidth: 120 },
                     { id: 'country', label: 'Country' },
                     {
                       id: 'actions',
@@ -1602,9 +1656,9 @@ export function LeadView() {
                             isVerified: true,
                             country: getString(row.country) ?? '-',
                             modified: row.modified,
-                            leads_type: getString(row.leads_type) ?? '-',
                             leads_from: getString(row.leads_from) ?? '-',
                             service: getString(row.service) ?? '-',
+                            quality: getString(row.quality) ?? '',
                           }}
                           selected={table.selected.includes(row.name)}
                           onSelectRow={() => table.onSelectRow(row.name)}
@@ -1884,7 +1938,7 @@ export function LeadView() {
         }}
       >
         <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2, pb: 2 }}>
-          <Typography variant="h6" sx={{ fontWeight: 600 }}>Create Lead From</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 600 }}>Create Lead Source</Typography>
           <IconButton
             onClick={() => !creatingLeadFrom && setCreateLeadFromOpen(false)}
             sx={{ color: 'text.secondary' }}
@@ -1895,7 +1949,7 @@ export function LeadView() {
         <DialogContent sx={{ px: 3, pb: 2, pt: 1 }}>
           <TextField
             fullWidth
-            label="Lead From"
+            label="Lead Source"
             value={newLeadFromName}
             onChange={(e) => setNewLeadFromName(e.target.value)}
             required

@@ -17,6 +17,8 @@ import TableContainer from '@mui/material/TableContainer';
 import TablePagination from '@mui/material/TablePagination';
 import CircularProgress from '@mui/material/CircularProgress';
 
+import { useRouter } from 'src/routes/hooks';
+
 import { useSalarySlips } from 'src/hooks/useSalarySlips';
 
 import { getDoctypeList } from 'src/api/leads';
@@ -34,7 +36,6 @@ import { TableEmptyRows } from 'src/sections/lead/table-empty-rows';
 import { SalarySlipTableRow } from 'src/sections/salary-slips/salary-slip-table-row';
 import { LeadTableHead as SalarySlipTableHead } from 'src/sections/lead/lead-table-head';
 import { LeadTableToolbar as SalarySlipTableToolbar } from 'src/sections/lead/lead-table-toolbar';
-import { SalarySlipDetailsDialog } from 'src/sections/report/salary-slips/salary-slip-details-dialog';
 
 import { useAuth } from 'src/auth/auth-context';
 
@@ -54,6 +55,7 @@ const SORT_OPTIONS = [
 ];
 
 export function SalarySlipsView() {
+    const router = useRouter();
     const { user } = useAuth();
     const hasCustomPerms = user?.permissions?.custom_permissions_assigned && (user?.permissions?.actions?.salary_slips || user?.permissions?.actions?.my_salary_slip);
     const actionPerms = user?.permissions?.actions?.salary_slips || user?.permissions?.actions?.my_salary_slip;
@@ -74,8 +76,15 @@ export function SalarySlipsView() {
         pay_period_end: null,
     });
 
-    const [isHR, setIsHR] = useState(false);
-    const [currentEmployeeId, setCurrentEmployeeId] = useState<string | null>(null);
+    const [isHR, setIsHR] = useState<boolean>(() => {
+        const roles = user?.roles || [];
+        return roles.some((role: string) =>
+            ['HR Manager', 'HR User', 'HR', 'System Manager', 'Administrator'].includes(role)
+        );
+    });
+    const [currentEmployeeId, setCurrentEmployeeId] = useState<string | null>(
+        () => user?.employee || null
+    );
 
     const filterValues = useMemo(() => {
         const baseFilters: Record<string, any> = Object.fromEntries(
@@ -182,9 +191,6 @@ export function SalarySlipsView() {
 
 
 
-    // View state
-    const [openView, setOpenView] = useState(false);
-    const [viewSlip, setViewSlip] = useState<any>(null);
     const [editSlip, setEditSlip] = useState<SalarySlip | null>(null);
 
 
@@ -238,19 +244,9 @@ export function SalarySlipsView() {
         );
     };
 
-    const handleViewRow = useCallback(async (row: any) => {
-        try {
-            const enrichedData = await getSalarySlipWithDetails(row.name);
-            setViewSlip(enrichedData);
-            setOpenView(true);
-        } catch (error: any) {
-            setSnackbar({
-                open: true,
-                message: error.message || 'Failed to load record',
-                severity: 'error',
-            });
-        }
-    }, []);
+    const handleViewRow = useCallback((row: any) => {
+        router.push(`/salary-slips/${row.name}/view`);
+    }, [router]);
 
     const handleEditRow = useCallback(async (row: any) => {
         try {
@@ -491,14 +487,6 @@ export function SalarySlipsView() {
                     onRowsPerPageChange={handleChangeRowsPerPage}
                 />
             </Card>
-
-            {/* View Dialog */}
-            <SalarySlipDetailsDialog
-                key={viewSlip?.name || 'view'}
-                open={openView}
-                onClose={() => setOpenView(false)}
-                slip={viewSlip}
-            />
 
             {/* Snackbar */}
             <Snackbar

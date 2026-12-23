@@ -62,10 +62,15 @@ const getStatusStyle = (status: string) => {
       border: '1px solid rgba(139, 92, 246, 0.45)',
       color: '#4c1d95'
     },
+    'Project Awarded': {
+      bgcolor: 'rgba(34, 197, 94, 0.25)',
+      border: '1px solid rgba(34, 197, 94, 0.45)',
+      color: '#15803d'
+    },
     'Closed': {
-      bgcolor: 'rgba(220, 38, 38, 0.25)',   // red background
-      border: '1px solid rgba(220, 38, 38, 0.45)',
-      color: '#7f1d1d'                     // dark red text
+      bgcolor: 'rgba(34, 197, 94, 0.25)',
+      border: '1px solid rgba(34, 197, 94, 0.45)',
+      color: '#15803d'
     },
     'Pending': {
       bgcolor: 'rgba(249, 115, 22, 0.25)',
@@ -95,9 +100,9 @@ export type LeadProps = {
   isVerified: boolean;
   country?: string;
   modified?: string;
-  leads_type?: string;
   leads_from?: string;
   service?: string;
+  quality?: string;
 };
 
 type LeadTableRowProps = {
@@ -196,6 +201,24 @@ export function LeadTableRow({
 
       <TableCell>{row.service || '-'}</TableCell>
 
+      <TableCell>
+        {row.quality ? (
+          <Label
+            color={
+              row.quality === 'Hot'
+                ? 'error'
+                : row.quality === 'Average'
+                  ? 'warning'
+                  : 'info'
+            }
+          >
+            {row.quality}
+          </Label>
+        ) : (
+          '-'
+        )}
+      </TableCell>
+
       <TableCell sx={{ width: 180, minWidth: 160 }}>{row.phone}</TableCell>
 
       <TableCell>
@@ -216,8 +239,6 @@ export function LeadTableRow({
           {row.company}
         </Typography>
       </TableCell>
-
-      <TableCell>{row.leads_type || '-'}</TableCell>
 
       <TableCell>{row.leads_from || '-'}</TableCell>
 

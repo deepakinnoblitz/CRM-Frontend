@@ -1,12 +1,14 @@
 import Card from '@mui/material/Card';
 import Grid from '@mui/material/Grid';
+import Switch from '@mui/material/Switch';
 import Select from '@mui/material/Select';
 import MenuItem from '@mui/material/MenuItem';
 import TextField from '@mui/material/TextField';
 import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
 import FormControl from '@mui/material/FormControl';
-import { Box, Stack, Divider, InputAdornment, alpha } from '@mui/material';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import { Box, Stack, alpha, Divider, InputAdornment } from '@mui/material';
 
 import { Iconify } from 'src/components/iconify';
 
@@ -164,7 +166,74 @@ export function SettingsSalarySlip({ data, onChange }: Props) {
 
         <Divider sx={{ borderStyle: 'dashed' }} />
 
-        {/* Section 2: Info */}
+        {/* Section 2: WFH, Extra Work & Sandwich Leave Rules */}
+        <Box>
+          <Typography variant="h6" sx={{ mb: 2.5 }}>
+            WFH, Extra Work & Sandwich Leave Rules
+          </Typography>
+
+          <Grid container spacing={3}>
+            <Grid size={{ xs: 12, md: 4 }}>
+              <TextField
+                fullWidth
+                type="number"
+                label="WFH Salary Percentage"
+                value={data.wfh_salary_percentage ?? 60}
+                onChange={(e) => onChange('wfh_salary_percentage', Number(e.target.value))}
+                slotProps={{
+                  input: {
+                    endAdornment: <InputAdornment position="end">%</InputAdornment>,
+                  },
+                }}
+                helperText="Percentage of daily salary paid for approved WFH days (default 60%)."
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 4 }}>
+              <TextField
+                fullWidth
+                type="number"
+                label="Extra Work Multiplier (Sat/Sun)"
+                value={data.extra_work_multiplier ?? 1}
+                onChange={(e) => onChange('extra_work_multiplier', Number(e.target.value))}
+                disabled={!data.enable_extra_work_pay && data.enable_extra_work_pay !== undefined}
+                slotProps={{
+                  input: {
+                    endAdornment: <InputAdornment position="end">x</InputAdornment>,
+                  },
+                }}
+                helperText="Pay multiplier for verified work on non-working Sat/Sun/Holidays."
+              />
+            </Grid>
+
+            <Grid size={{ xs: 12, md: 4 }}>
+              <Stack spacing={1.5} sx={{ pt: 0.5 }}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={Boolean(data.enable_extra_work_pay ?? 1)}
+                      onChange={(e) => onChange('enable_extra_work_pay', e.target.checked ? 1 : 0)}
+                    />
+                  }
+                  label="Enable Extra Work Pay (Sat/Sun)"
+                />
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={Boolean(data.enable_sandwich_leave ?? 1)}
+                      onChange={(e) => onChange('enable_sandwich_leave', e.target.checked ? 1 : 0)}
+                    />
+                  }
+                  label="Enable Sandwich Leave Deduction"
+                />
+              </Stack>
+            </Grid>
+          </Grid>
+        </Box>
+
+        <Divider sx={{ borderStyle: 'dashed' }} />
+
+        {/* Section 3: Info */}
         <Box sx={{ 
           p: 2, 
           borderRadius: 1.5, 

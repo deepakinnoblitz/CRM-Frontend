@@ -38,8 +38,8 @@ import { LeadTableToolbar } from '../../../lead/lead-table-toolbar';
 // ----------------------------------------------------------------------
 
 const TABLE_HEAD = [
-  { id: 'service_name', label: 'Service Name' },
-  { id: 'service_id', label: 'Service ID' },
+  { id: 'service_name', label: 'Requirement Name' },
+  { id: 'service_id', label: 'Requirement ID' },
   { id: 'actions', label: 'Actions', align: 'right' },
 ];
 
@@ -124,7 +124,7 @@ export function ServiceView() {
     if (confirmDelete.id) {
       try {
         await deleteService(confirmDelete.id);
-        setSnackbar({ open: true, message: 'Service deleted successfully', severity: 'success' });
+        setSnackbar({ open: true, message: 'Requirement deleted successfully', severity: 'success' });
         refetch();
       } catch (error: any) {
         setSnackbar({ open: true, message: error.message || 'Failed to delete', severity: 'error' });
@@ -147,7 +147,7 @@ export function ServiceView() {
     <DashboardContent maxWidth={false} sx={{ mt: 2 }}>
       <Box display="flex" alignItems="center" mb={5}>
         <Typography variant="h4" flexGrow={1}>
-          Service
+          Requirement
         </Typography>
         {canCreate && (
           <Button
@@ -156,7 +156,7 @@ export function ServiceView() {
             onClick={handleOpenCreate}
             sx={{ bgcolor: '#08a3cd', color: 'common.white', '&:hover': { bgcolor: '#068fb3' } }}
           >
-            New Service
+            New Requirement
           </Button>
         )}
       </Box>
@@ -169,7 +169,7 @@ export function ServiceView() {
             setFilterName(event.target.value);
             setPage(0);
           }}
-          searchPlaceholder="Search services..."
+          searchPlaceholder="Search requirements..."
           sortOptions={SORT_OPTIONS}
           sortBy={`${orderBy}_${order}`}
           onSortChange={handleSortChange}
@@ -215,7 +215,7 @@ export function ServiceView() {
 
                     {empty && (
                       <MasterEmptyState
-                        masterName="Service"
+                        masterName="Requirement"
                         colSpan={4}
                       />
                     )}
@@ -256,7 +256,7 @@ export function ServiceView() {
           setSelectedService(null);
           setSnackbar({
             open: true,
-            message: `Service ${selectedService ? 'updated' : 'created'} successfully`,
+            message: `Requirement ${selectedService ? 'updated' : 'created'} successfully`,
             severity: 'success',
           });
           await refetch({
@@ -273,7 +273,7 @@ export function ServiceView() {
         open={confirmDelete.open}
         onClose={() => setConfirmDelete({ open: false, id: null })}
         title="Confirm Delete"
-        content="Are you sure you want to delete this service?"
+        content="Are you sure you want to delete this requirement?"
         action={
           <Button variant="contained" color="error" onClick={handleConfirmDelete}>
             Delete

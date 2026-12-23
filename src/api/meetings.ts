@@ -14,6 +14,8 @@ export interface Meeting {
     from: string;
     to?: string;
     outgoing_call_status: string;
+    meeting_type?: string;
+    meeting_owner?: string;
     completed_meet_status?: string;
     meeting_venue?: string;
     location?: string;
@@ -45,6 +47,8 @@ export async function fetchMeetings(start?: string, end?: string): Promise<Meeti
             "from",
             "to",
             "outgoing_call_status",
+            "meeting_type",
+            "meeting_owner",
             "completed_meet_status",
             "meeting_venue",
             "location",
