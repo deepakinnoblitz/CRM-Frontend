@@ -348,9 +348,22 @@ export function ProjectDetailsView() {
                       icon={<HiOutlineCurrencyRupee size={20} />}
                     />
                     <DetailItem
-                      label="PO Date / Delivery Due"
+                      label="Project Category"
+                      value={project.project_category || '-'}
+                      icon={<HiOutlineDocumentText size={20} />}
+                    />
+                    <DetailItem
+                      label="Project Start / Delivery Due"
                       value={project.delivery_due_date ? fDate(project.delivery_due_date) : '-'}
-                      subValue={project.po_date ? `PO Date: ${fDate(project.po_date)}` : null}
+                      subValue={
+                        [
+                          project.project_start_date ? `Start: ${fDate(project.project_start_date)}` : null,
+                          project.project_duration ? `Duration: ${project.project_duration}` : null,
+                          project.po_date ? `PO: ${fDate(project.po_date)}` : null,
+                        ]
+                          .filter(Boolean)
+                          .join('  •  ') || null
+                      }
                       icon={<HiOutlineCalendarDays size={20} />}
                     />
                     <DetailItem

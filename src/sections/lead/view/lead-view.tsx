@@ -275,7 +275,7 @@ export function LeadView() {
       workflow_state: 'all',
       leads_from: 'all',
       service: 'all',
-      quality: isTechnicalSales ? 'Hot' : 'all',
+      quality: 'all',
       country: 'all',
       state: 'all',
       city: 'all',
@@ -288,7 +288,7 @@ export function LeadView() {
     filters.workflow_state !== 'all' ||
     filters.leads_from !== 'all' ||
     filters.service !== 'all' ||
-    filters.quality !== (isTechnicalSales ? 'Hot' : 'all') ||
+    filters.quality !== 'all' ||
     filters.country !== 'all' ||
     filters.state !== 'all' ||
     filters.city !== 'all' ||

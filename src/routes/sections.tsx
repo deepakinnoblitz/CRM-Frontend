@@ -144,6 +144,7 @@ export const WhatsAppAutomationDetailsPage = lazy(() => import('src/pages/whatsa
 export const EmailSettingsPage = lazy(() => import('src/pages/email-settings'));
 export const WhatsAppSettingsPage = lazy(() => import('src/pages/whatsapp-settings'));
 export const ProductsPage = lazy(() => import('src/pages/products'));
+export const ProjectCategoryPage = lazy(() => import('src/pages/master/project-category'));
 
 export const LeadReportPage = lazy(() => import('src/pages/reports/lead'));
 export const SalesTargetEntryReportPage = lazy(() => import('src/pages/reports/sales-target-entry'));
@@ -536,6 +537,7 @@ export const routesSection: RouteObject[] = [
       { path: 'master/payment-type', element: <RolePermissionGuard actionKey="master_payment_type"><PaymentTypePage /></RolePermissionGuard> },
       { path: 'master/tax-types', element: <RolePermissionGuard actionKey="master_tax_types"><TaxTypesPage /></RolePermissionGuard> },
       { path: 'master/company-bank-account', element: <RolePermissionGuard actionKey="master_company_bank_account"><CompanyBankAccountPage /></RolePermissionGuard> },
+      { path: 'master/project-category', element: <RolePermissionGuard actionKey="master_project_category"><ProjectCategoryPage /></RolePermissionGuard> },
       { path: 'employee-overall-report', element: <RolePermissionGuard actionKey="report_employee_overall"><EmployeeOverallReportPage /></RolePermissionGuard> },
       { path: 'timesheet-reports', element: <RolePermissionGuard actionKey="report_timesheet"><TimesheetReportPage /></RolePermissionGuard> },
       {
