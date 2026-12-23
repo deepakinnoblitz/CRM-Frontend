@@ -529,7 +529,9 @@ export function ContactView() {
                                                     phone: getString(row.phone) || '',
                                                     avatarUrl: `${CONFIG.assetsDir}/images/avatar/avatar-25.webp`,
                                                     sourceLeadId: row.source_lead ? getString(row.source_lead) : '',
-                                                    sourceLeadName: row.source_lead ? (leadOptions.find(l => l.name === getString(row.source_lead))?.lead_name || '') : '',
+                                                    sourceLeadName: row.source_lead
+                                                        ? (row['source_lead.lead_name'] || row.lead_name || leadOptions.find(l => l.name === getString(row.source_lead))?.lead_name || '')
+                                                        : '',
                                                 }}
                                                 selected={selected.includes(row.name)}
                                                 onSelectRow={() => handleSelectRow(row.name)}

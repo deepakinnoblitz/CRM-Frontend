@@ -24,13 +24,17 @@ export interface ProjectManagement {
   input_source?: '' | 'Sales Order' | 'Won Tender';
   sales_order?: string;
   won_tender?: string;
+  project_category?: string;
   client?: string;
   client_name: string;
   client_location?: string;
   client_contact_person?: string;
   order_value?: number;
   po_date?: string;
+  project_start_date?: string;
   delivery_due_date?: string;
+  project_duration?: string;
+  duration_unit?: 'Months & Days' | 'Days' | 'Weeks' | 'Hours';
   bg_required?: 'Yes' | 'No';
   ld_applicable?: 'Yes' | 'No';
   special_clauses?: string;
@@ -86,6 +90,7 @@ export async function fetchProjectManagements(
     fields: JSON.stringify([
       'name',
       'project_name',
+      'project_category',
       'status',
       'input_source',
       'sales_order',
@@ -96,7 +101,10 @@ export async function fetchProjectManagements(
       'client_contact_person',
       'order_value',
       'po_date',
+      'project_start_date',
       'delivery_due_date',
+      'project_duration',
+      'duration_unit',
       'bg_required',
       'ld_applicable',
       'total_weightage',

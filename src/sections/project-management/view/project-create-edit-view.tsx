@@ -12,6 +12,7 @@ import Table from '@mui/material/Table';
 import Button from '@mui/material/Button';
 import Select from '@mui/material/Select';
 import Divider from '@mui/material/Divider';
+import { alpha } from '@mui/material/styles';
 import MenuItem from '@mui/material/MenuItem';
 import Snackbar from '@mui/material/Snackbar';
 import TableRow from '@mui/material/TableRow';
@@ -24,6 +25,7 @@ import InputLabel from '@mui/material/InputLabel';
 import Typography from '@mui/material/Typography';
 import FormControl from '@mui/material/FormControl';
 import Autocomplete from '@mui/material/Autocomplete';
+import InputAdornment from '@mui/material/InputAdornment';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import CircularProgress from '@mui/material/CircularProgress';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
@@ -52,7 +54,9 @@ import { Label } from 'src/components/label';
 import { Iconify } from 'src/components/iconify';
 import { ConfirmDialog } from 'src/components/confirm-dialog';
 
+import { ContactFormDialog } from 'src/sections/contact/contact-form-dialog';
 import { TaskNewEditForm } from 'src/sections/task-manager/task-new-edit-form';
+import { ProjectCategoryDialog } from 'src/sections/master/project-category/project-category-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -64,13 +68,17 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
   const [submitting, setSubmitting] = useState(false);
   const [wonTenders, setWonTenders] = useState<any[]>([]);
   const [clientOptions, setClientOptions] = useState<any[]>([]);
+  const [categoryOptions, setCategoryOptions] = useState<any[]>([]);
   const [projectTasks, setProjectTasks] = useState<TaskManager[]>([]);
   const [openTaskDialog, setOpenTaskDialog] = useState(false);
+  const [openClientDialog, setOpenClientDialog] = useState(false);
+  const [openCategoryDialog, setOpenCategoryDialog] = useState(false);
   const [openSaveConfirm, setOpenSaveConfirm] = useState(false);
   const [editingTask, setEditingTask] = useState<TaskManager | null>(null);
   const [errors, setErrors] = useState<{ project_name?: string; client_name?: string }>({});
   const [formData, setFormData] = useState<Partial<ProjectManagement>>({
     project_name: '',
+    project_category: '',
     status: 'Ongoing',
     input_source: '',
     sales_order: '',
@@ -81,7 +89,10 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
     client_contact_person: '',
     order_value: undefined,
     po_date: '',
+    project_start_date: '',
     delivery_due_date: '',
+    project_duration: '',
+    duration_unit: 'Months & Days',
     bg_required: 'No',
     ld_applicable: 'No',
     special_clauses: '',
@@ -102,10 +113,64 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
     }
   }, []);
 
+  const loadClientOptions = useCallback(async () => {
+    try {
+      const list = await getDoctypeList('Contacts', ['name', 'first_name', 'city', 'state', 'country']);
+      setClientOptions(list);
+      return list;
+    } catch (error) {
+      console.error('Failed to load clients:', error);
+      return [];
+    }
+  }, []);
+
+  const loadCategoryOptions = useCallback(async () => {
+    try {
+      const list = await getDoctypeList('Project Category', ['name', 'category_name']);
+      setCategoryOptions(list);
+      return list;
+    } catch (error) {
+      console.error('Failed to load project categories:', error);
+      return [];
+    }
+  }, []);
+
   useEffect(() => {
     fetchWonTenders().then(setWonTenders).catch(console.error);
-    getDoctypeList('Contacts', ['name', 'first_name', 'city', 'state', 'country']).then(setClientOptions).catch(console.error);
-  }, []);
+    loadCategoryOptions();
+    loadClientOptions();
+  }, [loadClientOptions, loadCategoryOptions]);
+
+  const computeDuration = (
+    start?: string,
+    end?: string,
+    unit: 'Months & Days' | 'Days' | 'Weeks' | 'Hours' = 'Months & Days'
+  ) => {
+    if (!start || !end) return '';
+    const diff = dayjs(end).startOf('day').diff(dayjs(start).startOf('day'), 'day');
+    if (diff < 0) return unit === 'Hours' ? '0 Hours' : '0 Days';
+    const totalDays = diff + 1;
+    if (unit === 'Days') {
+      return `${totalDays} Day${totalDays !== 1 ? 's' : ''}`;
+    }
+    if (unit === 'Weeks') {
+      const weeks = Math.floor(totalDays / 7);
+      const remDays = totalDays % 7;
+      const parts: string[] = [];
+      if (weeks > 0) parts.push(`${weeks} Week${weeks !== 1 ? 's' : ''}`);
+      if (remDays > 0 || parts.length === 0) parts.push(`${remDays} Day${remDays !== 1 ? 's' : ''}`);
+      return parts.join(' ');
+    }
+    if (unit === 'Hours') {
+      return `${totalDays * 8} Hours`;
+    }
+    const months = Math.floor(totalDays / 30);
+    const remDays = totalDays % 30;
+    const parts: string[] = [];
+    if (months > 0) parts.push(`${months} Month${months !== 1 ? 's' : ''}`);
+    if (remDays > 0 || parts.length === 0) parts.push(`${remDays} Day${remDays !== 1 ? 's' : ''}`);
+    return parts.join(' ');
+  };
 
   useEffect(() => {
     if (isEdit && id) {
@@ -276,6 +341,67 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
                 />
               </Grid>
 
+              <Grid size={{ xs: 12, md: 3 }}>
+                <Autocomplete
+                  fullWidth
+                  options={[...categoryOptions, { name: '__create_category__', isCreate: true }]}
+                  getOptionLabel={(opt) => (opt.isCreate ? '+ Create Project Category' : opt.category_name || opt.name || '')}
+                  filterOptions={(opts, state) => {
+                    const filtered = opts.filter(
+                      (o) =>
+                        !o.isCreate &&
+                        (o.category_name || o.name || '')
+                          .toLowerCase()
+                          .includes(state.inputValue.toLowerCase())
+                    );
+                    filtered.push({ name: '__create_category__', isCreate: true });
+                    return filtered;
+                  }}
+                  value={categoryOptions.find((c) => c.name === formData.project_category) || null}
+                  onChange={(_, val) => {
+                    if (val?.isCreate) {
+                      setOpenCategoryDialog(true);
+                      return;
+                    }
+                    setFormData({ ...formData, project_category: val?.name || '' });
+                  }}
+                  renderOption={(props, option) => {
+                    if (option.isCreate) {
+                      return (
+                        <Box
+                          component="li"
+                          {...props}
+                          key="__create_category__"
+                          sx={{
+                            color: 'primary.main',
+                            fontWeight: 600,
+                            bgcolor: (t) => `${alpha(t.palette.primary.main, 0.08)} !important`,
+                            borderTop: (t) => `1px solid ${t.palette.divider}`,
+                            mt: 0.5,
+                            '&:hover': {
+                              bgcolor: (t) => `${alpha(t.palette.primary.main, 0.16)} !important`,
+                            },
+                          }}
+                        >
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.5, px: 1 }}>
+                            <Iconify icon="solar:add-circle-bold" width={24} />
+                            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                              Create Project Category
+                            </Typography>
+                          </Box>
+                        </Box>
+                      );
+                    }
+                    return (
+                      <li {...props} key={option.name}>
+                        {option.category_name || option.name}
+                      </li>
+                    );
+                  }}
+                  renderInput={(params) => <TextField {...params} label="Project Category" />}
+                />
+              </Grid>
+
               <Grid size={{ xs: 12, md: 4 }}>
                 <FormControl fullWidth>
                   <InputLabel>Input Source</InputLabel>
@@ -343,10 +469,25 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
               <Grid size={{ xs: 12, md: 6 }}>
                 <Autocomplete
                   fullWidth
-                  options={clientOptions}
-                  getOptionLabel={(opt) => opt.first_name || opt.name || ''}
+                  options={[...clientOptions, { name: '__create_client__', isCreate: true }]}
+                  getOptionLabel={(opt) => (opt.isCreate ? '+ Create Client' : opt.first_name || opt.name || '')}
+                  filterOptions={(opts, state) => {
+                    const filtered = opts.filter(
+                      (o) =>
+                        !o.isCreate &&
+                        (o.first_name || o.name || '')
+                          .toLowerCase()
+                          .includes(state.inputValue.toLowerCase())
+                    );
+                    filtered.push({ name: '__create_client__', isCreate: true });
+                    return filtered;
+                  }}
                   value={clientOptions.find((c) => c.name === formData.client) || null}
                   onChange={(_, val) => {
+                    if (val?.isCreate) {
+                      setOpenClientDialog(true);
+                      return;
+                    }
                     const loc = [val?.city, val?.state, val?.country].filter(Boolean).join(', ');
                     setFormData({
                       ...formData,
@@ -354,6 +495,39 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
                       client_name: val?.first_name || val?.name || formData.client_name || '',
                       client_location: formData.client_location || loc,
                     });
+                  }}
+                  renderOption={(props, option) => {
+                    if (option.isCreate) {
+                      return (
+                        <Box
+                          component="li"
+                          {...props}
+                          key="__create_client__"
+                          sx={{
+                            color: 'primary.main',
+                            fontWeight: 600,
+                            bgcolor: (t) => `${alpha(t.palette.primary.main, 0.08)} !important`,
+                            borderTop: (t) => `1px solid ${t.palette.divider}`,
+                            mt: 0.5,
+                            '&:hover': {
+                              bgcolor: (t) => `${alpha(t.palette.primary.main, 0.16)} !important`,
+                            },
+                          }}
+                        >
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 0.5, px: 1 }}>
+                            <Iconify icon="solar:add-circle-bold" width={24} />
+                            <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
+                              Create Client
+                            </Typography>
+                          </Box>
+                        </Box>
+                      );
+                    }
+                    return (
+                      <li {...props} key={option.name}>
+                        {option.first_name || option.name}
+                      </li>
+                    );
                   }}
                   renderInput={(params) => <TextField {...params} label="Client" />}
                 />
@@ -392,7 +566,7 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
                 />
               </Grid>
 
-              <Grid size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <TextField
                   fullWidth
                   type="number"
@@ -407,7 +581,7 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
                 />
               </Grid>
 
-              <Grid size={{ xs: 12, md: 4 }}>
+              <Grid size={{ xs: 12, md: 6 }}>
                 <DatePicker
                   label="PO Date"
                   format="DD-MM-YYYY"
@@ -419,13 +593,105 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
 
               <Grid size={{ xs: 12, md: 4 }}>
                 <DatePicker
+                  label="Project Start Date"
+                  format="DD-MM-YYYY"
+                  value={formData.project_start_date ? dayjs(formData.project_start_date) : null}
+                  onChange={(val) => {
+                    const startStr = val ? val.format('YYYY-MM-DD') : '';
+                    setFormData({
+                      ...formData,
+                      project_start_date: startStr,
+                      project_duration: computeDuration(
+                        startStr,
+                        formData.delivery_due_date,
+                        formData.duration_unit || 'Months & Days'
+                      ),
+                    });
+                  }}
+                  slotProps={{ textField: { fullWidth: true } }}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, md: 4 }}>
+                <DatePicker
                   label="Delivery Due Date"
                   format="DD-MM-YYYY"
                   value={formData.delivery_due_date ? dayjs(formData.delivery_due_date) : null}
-                  onChange={(val) =>
-                    setFormData({ ...formData, delivery_due_date: val ? val.format('YYYY-MM-DD') : '' })
-                  }
+                  onChange={(val) => {
+                    const endStr = val ? val.format('YYYY-MM-DD') : '';
+                    setFormData({
+                      ...formData,
+                      delivery_due_date: endStr,
+                      project_duration: computeDuration(
+                        formData.project_start_date,
+                        endStr,
+                        formData.duration_unit || 'Months & Days'
+                      ),
+                    });
+                  }}
                   slotProps={{ textField: { fullWidth: true } }}
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, md: 4 }}>
+                <TextField
+                  fullWidth
+                  label="Project Duration"
+                  value={formData.project_duration || ''}
+                  placeholder="Auto-calculated"
+                  InputProps={{
+                    readOnly: true,
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <Select
+                          size="small"
+                          variant="standard"
+                          disableUnderline
+                          value={formData.duration_unit || 'Months & Days'}
+                          onChange={(e) => {
+                            const nextUnit = e.target.value as 'Months & Days' | 'Days' | 'Weeks' | 'Hours';
+                            setFormData({
+                              ...formData,
+                              duration_unit: nextUnit,
+                              project_duration: computeDuration(
+                                formData.project_start_date,
+                                formData.delivery_due_date,
+                                nextUnit
+                              ),
+                            });
+                          }}
+                          sx={{
+                            fontSize: '0.78rem',
+                            fontWeight: 700,
+                            color: 'primary.main',
+                            bgcolor: (t) => alpha(t.palette.primary.main, 0.08),
+                            border: (t) => `1px solid ${alpha(t.palette.primary.main, 0.24)}`,
+                            borderRadius: 1,
+                            px: 1,
+                            py: 0.25,
+                            transition: 'background-color 0.2s ease',
+                            '&:hover': {
+                              bgcolor: (t) => alpha(t.palette.primary.main, 0.14),
+                            },
+                            '& .MuiSelect-select': {
+                              py: 0.25,
+                              pl: 0.5,
+                              pr: '22px !important',
+                            },
+                            '& .MuiSelect-icon': {
+                              color: 'primary.main',
+                              right: 4,
+                            },
+                          }}
+                        >
+                          <MenuItem value="Months & Days">Months & Days</MenuItem>
+                          <MenuItem value="Days">Days</MenuItem>
+                          <MenuItem value="Weeks">Weeks</MenuItem>
+                          <MenuItem value="Hours">Hours</MenuItem>
+                        </Select>
+                      </InputAdornment>
+                    ),
+                  }}
                 />
               </Grid>
 
@@ -612,6 +878,41 @@ export function ProjectCreateEditView({ isEdit = false }: { isEdit?: boolean }) 
             {submitting ? 'Saving...' : 'Save & Add Task'}
           </Button>
         }
+      />
+
+      <ContactFormDialog
+        open={openClientDialog}
+        onClose={() => setOpenClientDialog(false)}
+        onSuccess={async () => {
+          const prevNames = new Set(clientOptions.map((c) => c.name));
+          const updatedList = await loadClientOptions();
+          const created = updatedList.find((c: any) => !prevNames.has(c.name));
+          if (created) {
+            const loc = [created.city, created.state, created.country].filter(Boolean).join(', ');
+            setFormData((prev) => ({
+              ...prev,
+              client: created.name,
+              client_name: created.first_name || created.name,
+              client_location: prev.client_location || loc,
+            }));
+          }
+        }}
+      />
+
+      <ProjectCategoryDialog
+        open={openCategoryDialog}
+        onClose={() => setOpenCategoryDialog(false)}
+        onSuccess={async () => {
+          const prevNames = new Set(categoryOptions.map((c) => c.name));
+          const updatedList = await loadCategoryOptions();
+          const created = updatedList.find((c: any) => !prevNames.has(c.name));
+          if (created) {
+            setFormData((prev) => ({
+              ...prev,
+              project_category: created.name,
+            }));
+          }
+        }}
       />
 
       <Snackbar

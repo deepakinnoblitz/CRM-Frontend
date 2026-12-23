@@ -65,7 +65,7 @@ export function RolePermissionGuard({ children, actionKey }: RolePermissionGuard
             const hasTechnicalSalesRole = roles.some((role) => role.toLowerCase() === 'technical sales');
             const hasProjectManagerRole = roles.some((role) => role.toLowerCase() === 'project manager');
 
-            if (hasProjectManagerRole && (pathname.startsWith('/projects') || pathname.startsWith('/task-manager') || pathname === '/reports/project' || pathname === '/reports/task-manager')) {
+            if (hasProjectManagerRole && (pathname.startsWith('/projects') || pathname.startsWith('/task-manager') || pathname === '/reports/project' || pathname === '/reports/task-manager' || pathname === '/contacts' || pathname === '/accounts' || pathname === '/master/project-category')) {
                 // Allowed - project management & task report paths accessed by Project Manager role
             } else if ((isHRRecruiterPath || (hasHRRecruiterRole && pathname.startsWith('/employee/'))) && hasHRRecruiterRole) {
                 // Allowed - recruitment & employee records path accessed by HR Recruiter role

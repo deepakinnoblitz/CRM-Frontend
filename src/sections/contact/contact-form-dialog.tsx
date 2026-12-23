@@ -264,10 +264,6 @@ export function ContactFormDialog({ open, onClose, contactId, onSuccess }: Props
             newErrors.firstName = true;
             missingFields.push('Name');
         }
-        if (!email) {
-            newErrors.email = true;
-            missingFields.push('Email');
-        }
         if (!phone) {
             newErrors.phone = true;
             missingFields.push('Phone Number');
@@ -382,13 +378,7 @@ export function ContactFormDialog({ open, onClose, contactId, onSuccess }: Props
                             fullWidth
                             label="Email"
                             value={email}
-                            onChange={(e) => {
-                                setEmail(e.target.value);
-                                if (e.target.value) setValidationErrors(prev => ({ ...prev, email: false }));
-                            }}
-                            required
-                            error={!!validationErrors.email}
-                            helperText={validationErrors.email ? 'Email is required' : ''}
+                            onChange={(e) => setEmail(e.target.value)}
                         />
 
                         <MuiTelInput

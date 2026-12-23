@@ -26,10 +26,10 @@ import { HRDashboardTable } from '../hr-dashboard-table';
 import { LeaveStatusCards } from '../leave-status-cards';
 import { DashboardEomCard } from '../dashboard-eom-card';
 import { MissingTimesheets } from '../missing-timesheets';
-import { HRTaskSummaryCards } from '../hr-task-summary-cards';
 import { PremiumWorkingHours } from '../premium-working-hours';
 import { PersonalityManagement } from '../personality-management';
 import { CalendarAttendanceChart } from '../calendar-attendance-chart';
+import { EmployeeProjectSummarySection } from '../employee-project-summary-section';
 
 // ----------------------------------------------------------------------
 
@@ -148,9 +148,12 @@ export function EmployeeDashboardView() {
                     />
                 </Grid>
 
-                {/* Task Analytics Overview */}
+                {/* Project Summary */}
                 <Grid size={{ xs: 12 }}>
-                    <HRTaskSummaryCards employeeFilter={data.employee} />
+                    <EmployeeProjectSummarySection
+                        employeeId={data.employee}
+                        weeklyHoursSummary={data.weekly_hours_summary}
+                    />
                 </Grid>
 
                 {/* 2. Last Seven Days Working Hours (Premium Widget) */}

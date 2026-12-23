@@ -1988,5 +1988,74 @@ export async function getHRDocumentCategoryMaster(name: string): Promise<HRDocum
     return (await res.json()).message;
 }
 
+export interface ProjectCategory {
+    name: string;
+    category_name: string;
+    creation?: string;
+    modified?: string;
+}
+
+export const fetchProjectCategories = (params: any) => {
+    const { search, ...restParams } = params;
+    const or_filters = search ? [
+        ["Project Category", "category_name", "like", `%${search}%`],
+        ["Project Category", "name", "like", `%${search}%`],
+    ] : undefined;
+
+    return fetchFrappeList("Project Category", {
+        ...restParams,
+        or_filters,
+        fields: ["name", "category_name", "modified", "creation"],
+    });
+};
+
+export async function createProjectCategory(data: Partial<ProjectCategory>) {
+    const headers = await getAuthHeaders();
+    const res = await frappeRequest("/api/method/frappe.client.insert", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ doc: { doctype: "Project Category", ...data } }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(handleFrappeError(json, "Failed to create project category"));
+    return json.message;
+}
+
+export async function updateProjectCategory(name: string, data: Partial<ProjectCategory>) {
+    const headers = await getAuthHeaders();
+    const res = await frappeRequest("/api/method/frappe.client.set_value", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ doctype: "Project Category", name, fieldname: data }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(handleFrappeError(json, "Failed to update project category"));
+    return json.message;
+}
+
+export async function renameProjectCategory(oldName: string, newName: string) {
+    const headers = await getAuthHeaders();
+    const res = await frappeRequest("/api/method/frappe.client.rename_doc", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ doctype: "Project Category", old_name: oldName, new_name: newName }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(handleFrappeError(json, "Failed to rename project category"));
+    return json.message;
+}
+
+export async function deleteProjectCategory(name: string) {
+    const headers = await getAuthHeaders();
+    const res = await frappeRequest("/api/method/frappe.client.delete", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ doctype: "Project Category", name }),
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(handleFrappeError(json, "Failed to delete project category"));
+    return true;
+}
+
 
 
