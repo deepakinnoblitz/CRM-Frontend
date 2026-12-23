@@ -229,6 +229,13 @@ export interface EmployeeDashboardData {
         holiday_info?: string;
         holiday_is_working_day: number;
     }>;
+    weekly_hours_summary?: {
+        total_login_hours: number;
+        weekly_target_hours: number;
+        balance_hours: number;
+        working_days: number;
+        holiday_days: number;
+    };
     leave_allocations: Array<{
         leave_type: string;
         total_leaves_allocated: number;
