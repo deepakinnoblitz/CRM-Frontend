@@ -314,16 +314,12 @@ type Props = {
 };
 
 export function EmployeeDailyLogDetailsDialog({ open, onClose, session }: Props) {
-    const theme = useTheme();
-    const [limit, setLimit] = useState(5);
-    const [loading, setLoading] = useState(false);
     const [detailedSession, setDetailedSession] = useState<any>(session);
     const [currentTab, setCurrentTab] = useState('details');
 
     const fetchSession = async () => {
         if (!session?.name) return;
         try {
-            setLoading(true);
             const response = await fetch(`/api/method/company.company.presence_api.get_session_detail?name=${session.name}`);
             const result = await response.json();
             if (result.message) {
@@ -331,8 +327,6 @@ export function EmployeeDailyLogDetailsDialog({ open, onClose, session }: Props)
             }
         } catch (error) {
             console.error("Error fetching session details:", error);
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -356,7 +350,64 @@ export function EmployeeDailyLogDetailsDialog({ open, onClose, session }: Props)
 
     if (!detailedSession) return null;
 
-    const { employee, employee_name, login_date, login_time, logout_time, total_work_hours, total_break_hours, status, intervals = [], breaks = [] } = detailedSession;
+    const { employee_name, login_date } = detailedSession;
+
+    return (
+        <Dialog
+            open={open}
+            onClose={onClose}
+            fullWidth
+            maxWidth="lg"
+            PaperProps={{
+                sx: {
+                    borderRadius: 2,
+                    boxShadow: (themeVar) => themeVar.customShadows.z24,
+                    maxHeight: '90vh',
+                    display: 'flex',
+                    flexDirection: 'column',
+                }
+            }}
+        >
+            <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: (t) => `1px solid ${t.palette.divider}` }}>
+                <Typography variant="h6" component="span" sx={{ fontWeight: 700 }}>
+                    Details for {employee_name || 'Employee'} - {fDate(login_date, 'DD MMM YYYY')}
+                </Typography>
+                <IconButton onClick={onClose} sx={{ color: (t) => t.palette.grey[500] }}>
+                    <Iconify icon="mingcute:close-line" width={20} />
+                </IconButton>
+            </DialogTitle>
+
+            <Tabs
+                value={currentTab}
+                onChange={(_event, newValue) => setCurrentTab(newValue)}
+                sx={{ px: 3, borderBottom: (t) => `1px solid ${t.palette.divider}` }}
+            >
+                <Tab value="details" label="Log Details" />
+                <Tab value="location" label="Location Tracking" />
+            </Tabs>
+
+            <DialogContent sx={{ p: 3, flexGrow: 1, overflowY: 'auto' }}>
+                <EmployeeDailyLogDetailsContent detailedSession={detailedSession} currentTab={currentTab} />
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+export function EmployeeDailyLogDetailsContent({
+    detailedSession,
+    currentTab,
+    hideSummary = false,
+}: {
+    detailedSession: any;
+    currentTab: string;
+    hideSummary?: boolean;
+}) {
+    const theme = useTheme();
+    const [limit, setLimit] = useState(5);
+
+    if (!detailedSession) return null;
+
+    const { employee, login_date, login_time, logout_time, total_work_hours, total_break_hours, status, intervals = [], breaks = [] } = detailedSession;
 
     const renderDetailItem = (label: string, value: string) => (
         <Box>
@@ -396,44 +447,13 @@ export function EmployeeDailyLogDetailsDialog({ open, onClose, session }: Props)
     };
 
     return (
-        <Dialog
-            open={open}
-            onClose={onClose}
-            fullWidth
-            maxWidth="lg"
-            PaperProps={{
-                sx: {
-                    borderRadius: 2,
-                    boxShadow: (themeVar) => themeVar.customShadows.z24,
-                    maxHeight: '90vh',
-                    display: 'flex',
-                    flexDirection: 'column',
-                }
-            }}
-        >
-            <DialogTitle sx={{ m: 0, p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: (t) => `1px solid ${t.palette.divider}` }}>
-                <Typography variant="h6" component="span" sx={{ fontWeight: 700 }}>
-                    Details for {employee_name || 'Employee'} - {fDate(login_date, 'DD MMM YYYY')}
-                </Typography>
-                <IconButton onClick={onClose} sx={{ color: (t) => t.palette.grey[500] }}>
-                    <Iconify icon="mingcute:close-line" width={20} />
-                </IconButton>
-            </DialogTitle>
-
-            <Tabs
-                value={currentTab}
-                onChange={(event, newValue) => setCurrentTab(newValue)}
-                sx={{ px: 3, borderBottom: (t) => `1px solid ${t.palette.divider}` }}
-            >
-                <Tab value="details" label="Log Details" />
-                <Tab value="location" label="Location Tracking" />
-            </Tabs>
-
-            <DialogContent sx={{ p: 3, flexGrow: 1, overflowY: 'auto' }}>
-                {currentTab === 'details' && (
+        <>
+            {currentTab === 'details' && (
                     <Box sx={{ pt: 1 }}>
                         {/* Summary Section */}
-                        <Box sx={{ mb: 5 }}>
+                        {!hideSummary && (
+                            <>
+                                <Box sx={{ mb: 5 }}>
                             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 3 }}>
                                 <Box
                                     sx={{
@@ -510,6 +530,8 @@ export function EmployeeDailyLogDetailsDialog({ open, onClose, session }: Props)
                         </Box>
 
                         <Divider sx={{ borderStyle: 'dashed', mb: 5 }} />
+                            </>
+                        )}
 
                         <SessionTimelineBar session={detailedSession} />
 
@@ -735,7 +757,6 @@ export function EmployeeDailyLogDetailsDialog({ open, onClose, session }: Props)
                 {currentTab === 'location' && (
                     <EmployeeLocationTab employeeId={employee} sessionId={detailedSession.name} />
                 )}
-            </DialogContent>
-        </Dialog>
+        </>
     );
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
@@ -31,7 +32,6 @@ import { TableEmptyRows } from '../../lead/table-empty-rows';
 import { EmployeeDailyLogTableRow } from '../employee-daily-log-table-row';
 import { EmployeeDailyLogEditDialog } from '../employee-daily-log-edit-dialog';
 import { EmployeeDailyLogTableToolbar } from './employee-daily-log-table-toolbar';
-import { EmployeeDailyLogDetailsDialog } from '../employee-daily-log-details-dialog';
 import { EmployeePresenceSettingsDialog } from '../employee-presence-settings-dialog';
 import { EmployeeDailyLogTableFiltersDrawer } from './employee-daily-log-table-filters-drawer';
 
@@ -52,6 +52,7 @@ const SORT_OPTIONS = [
 // ----------------------------------------------------------------------
 
 export function EmployeeDailyLogView() {
+    const navigate = useNavigate();
     const { user } = useAuth();
 
     const HR_ROLES = ['HR', 'System Manager', 'Administrator'];
@@ -130,7 +131,6 @@ export function EmployeeDailyLogView() {
         };
     }, [socket, refetch]);
 
-    const [openDetails, setOpenDetails] = useState(false);
     const [openEdit, setOpenEdit] = useState(false);
     const [selectedSession, setSelectedSession] = useState<any>(null);
 
@@ -138,18 +138,13 @@ export function EmployeeDailyLogView() {
     const [openFilters, setOpenFilters] = useState(false);
 
     const handleOpenDetails = (session: any) => {
-        setSelectedSession(session);
-        setOpenDetails(true);
+        if (!session?.name) return;
+        navigate(`/daily-log/${encodeURIComponent(session.name)}/view`, { state: { session } });
     };
 
     const handleOpenEdit = (session: any) => {
         setSelectedSession(session);
         setOpenEdit(true);
-    };
-
-    const handleCloseDetails = () => {
-        setOpenDetails(false);
-        setSelectedSession(null);
     };
 
     const handleCloseEdit = () => {
@@ -301,12 +296,6 @@ export function EmployeeDailyLogView() {
                     rowsPerPageOptions={[10, 25, 50]}
                 />
             </Card>
-
-            <EmployeeDailyLogDetailsDialog
-                open={openDetails}
-                onClose={handleCloseDetails}
-                session={selectedSession}
-            />
 
             <EmployeeDailyLogEditDialog
                 open={openEdit}

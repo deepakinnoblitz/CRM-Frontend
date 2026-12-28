@@ -1020,11 +1020,11 @@ export function UserStatusBar({ disableAutoCheckIn = false }: UserStatusBarProps
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            bgcolor: alpha(theme.palette.error.main, 0.08),
+                            bgcolor: alpha(theme.palette.primary.main, 0.08),
                             mb: 2.5,
                         }}
                     >
-                        <Iconify icon={"ph:warning-circle-fill" as any} sx={{ color: 'error.main', width: 40, height: 40 }} />
+                        <Iconify icon={"ph:warning-circle-fill" as any} sx={{ color: 'primary.main', width: 40, height: 40 }} />
                     </Box>
                     <Typography variant="h6" sx={{ fontWeight: 700, color: 'text.primary' }}>
                         Missing Timesheet!
