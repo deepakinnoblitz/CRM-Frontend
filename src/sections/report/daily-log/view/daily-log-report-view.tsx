@@ -4,6 +4,7 @@ import ExcelJS from 'exceljs';
 import { saveAs } from 'file-saver';
 import autoTable from 'jspdf-autotable';
 import { useSnackbar } from 'notistack';
+import { useNavigate } from 'react-router-dom';
 import { useRef, useMemo, useState, useEffect, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
@@ -58,7 +59,6 @@ import { useAuth } from 'src/auth/auth-context';
 
 import { DailyLogCalendar } from './daily-log-calendar';
 import { LeavesDetailsDialog } from '../../leaves/leaves-details-dialog';
-import { EmployeeDailyLogDetailsDialog } from '../../../overview/employee-daily-log-details-dialog';
 
 // ----------------------------------------------------------------------
 
@@ -138,9 +138,8 @@ export function DailyLogReportView() {
 
     // Selection
     const [selected, setSelected] = useState<string[]>([]);
+    const navigate = useNavigate();
 
-    const [openDetails, setOpenDetails] = useState(false);
-    const [selectedSession, setSelectedSession] = useState<any>(null);
     const [openLeaveDetails, setOpenLeaveDetails] = useState(false);
     const [selectedLeaveId, setSelectedLeaveId] = useState<string | null>(null);
 
@@ -1058,8 +1057,8 @@ export function DailyLogReportView() {
     };
 
     const handleViewDetails = (session: any) => {
-        setSelectedSession(session);
-        setOpenDetails(true);
+        if (!session?.name) return;
+        navigate(`/daily-log/${encodeURIComponent(session.name)}/view`, { state: { session } });
     };
 
     const handleSelectAllClick = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -1997,15 +1996,6 @@ export function DailyLogReportView() {
                     </Card>
                 )}
             </Stack>
-
-            <EmployeeDailyLogDetailsDialog
-                open={openDetails}
-                onClose={() => {
-                    setOpenDetails(false);
-                    setTimeout(() => setSelectedSession(null), 200);
-                }}
-                session={selectedSession}
-            />
 
             <LeavesDetailsDialog
                 open={openLeaveDetails}

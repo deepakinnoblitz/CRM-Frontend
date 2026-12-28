@@ -220,6 +220,7 @@ export const PurchaseCollectionDetailsPage = lazy(() => import('src/pages/purcha
 export const UserPermissionsPage = lazy(() => import('src/pages/user-permissions'));
 export const Page404 = lazy(() => import('src/pages/page-not-found'));
 export const DailyLogPage = lazy(() => import('src/pages/daily-log'));
+export const DailyLogDetailsPage = lazy(() => import('src/pages/daily-log-details'));
 export const SettingsPage = lazy(() => import('src/pages/settings'));
 export const DepartmentPage = lazy(() => import('src/pages/department'));
 export const ProjectPage = lazy(() => import('src/pages/project'));
@@ -512,7 +513,13 @@ export const routesSection: RouteObject[] = [
       },
       { path: 'timesheets', element: <RolePermissionGuard actionKey="timesheets"><TimesheetsPage /></RolePermissionGuard> },
       { path: 'wfh-attendance', element: <RolePermissionGuard actionKey="wfh_attendance"><WFHAttendancePage /></RolePermissionGuard> },
-      { path: 'daily-log', element: <RolePermissionGuard actionKey="daily_log"><DailyLogPage /></RolePermissionGuard> },
+      {
+        path: 'daily-log',
+        children: [
+          { index: true, element: <RolePermissionGuard actionKey="daily_log"><DailyLogPage /></RolePermissionGuard> },
+          { path: ':id/view', element: <RolePermissionGuard actionKey="daily_log"><DailyLogDetailsPage /></RolePermissionGuard> },
+        ],
+      },
       { path: 'import-attendance', element: <RolePermissionGuard actionKey="attendance_list"><ImportAttendancePage /></RolePermissionGuard> },
       { path: 'department', element: <RolePermissionGuard actionKey="master_department"><DepartmentPage /></RolePermissionGuard> },
       { path: 'project', element: <RolePermissionGuard actionKey="master_project"><ProjectPage /></RolePermissionGuard> },

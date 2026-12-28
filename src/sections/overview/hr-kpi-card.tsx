@@ -60,11 +60,13 @@ type Props = CardProps & {
   total: number | string;
   icon: React.ReactNode;
   badgeIcon?: string;
-  badgeLabel: string;
-  subLabel: string;
+  badgeLabel?: string;
+  subLabel?: string;
   illustrationSrc: string;
   colorVariant?: ColorVariant;
   loading?: boolean;
+  hideFooter?: boolean;
+  valueFontSize?: any;
 };
 
 export function HRKpiCard({
@@ -77,6 +79,8 @@ export function HRKpiCard({
   illustrationSrc,
   colorVariant = 'blue',
   loading,
+  hideFooter = false,
+  valueFontSize,
   onClick,
   sx,
   ...other
@@ -202,7 +206,11 @@ export function HRKpiCard({
       </Box>
 
       {/* Left Content */}
-      <Stack justifyContent="space-between" spacing={0.75} sx={{ position: 'relative', zIndex: 1, minWidth: 0 }}>
+      <Stack
+        justifyContent={hideFooter ? 'center' : 'space-between'}
+        spacing={0.75}
+        sx={{ position: 'relative', zIndex: 1, minWidth: 0 }}
+      >
         <Stack direction="row" alignItems="center" spacing={1}>
           <Typography
             variant="subtitle2"
@@ -220,7 +228,7 @@ export function HRKpiCard({
         <Box>
           <Typography
             sx={{
-              fontSize: { xs: '1.5rem', sm: '1.65rem' },
+              fontSize: valueFontSize || { xs: '1.5rem', sm: '1.65rem' },
               fontWeight: 800,
               lineHeight: 1.15,
               letterSpacing: '-0.02em',
@@ -232,35 +240,37 @@ export function HRKpiCard({
           </Typography>
         </Box>
 
-        <Stack direction="row" alignItems="center" spacing={1} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
-          <Box
-            sx={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 0.5,
-              px: 1,
-              py: 0.35,
-              borderRadius: 1.25,
-              bgcolor: alpha(palette.accent, 0.13),
-              color: palette.badgeText,
-              fontSize: '0.75rem',
-              fontWeight: 700,
-              lineHeight: 1.2,
-            }}
-          >
-            <Iconify icon={badgeIcon as any} width={14} />
-            <span>{badgeLabel}</span>
-          </Box>
-          <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.8125rem', fontWeight: 500 }}>
-            {subLabel}
-          </Typography>
-        </Stack>
+        {!hideFooter && (
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ flexWrap: 'wrap', gap: 0.5 }}>
+            <Box
+              sx={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.5,
+                px: 1,
+                py: 0.35,
+                borderRadius: 1.25,
+                bgcolor: alpha(palette.accent, 0.13),
+                color: palette.badgeText,
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                lineHeight: 1.2,
+              }}
+            >
+              <Iconify icon={badgeIcon as any} width={14} />
+              <span>{badgeLabel}</span>
+            </Box>
+            <Typography variant="caption" sx={{ color: 'text.secondary', fontSize: '0.8125rem', fontWeight: 500 }}>
+              {subLabel}
+            </Typography>
+          </Stack>
+        )}
       </Stack>
 
       {/* Right Illustration + Arrow Button */}
       <Stack
         alignItems="flex-end"
-        justifyContent="space-between"
+        justifyContent={hideFooter ? 'flex-start' : 'space-between'}
         sx={{ position: 'relative', zIndex: 1, flexShrink: 0, ml: 1 }}
       >
         <Box
@@ -273,29 +283,31 @@ export function HRKpiCard({
             objectFit: 'contain',
             pointerEvents: 'none',
             userSelect: 'none',
-            mt: -1.75,
-            mr: -0.75,
+            mt: hideFooter ? -1.25 : -1.75,
+            mr: hideFooter ? -0.5 : -0.75,
           }}
         />
 
-        <Box
-          className="hr-kpi-arrow"
-          sx={{
-            width: 28,
-            height: 28,
-            borderRadius: '50%',
-            bgcolor: '#FFFFFF',
-            color: palette.accent,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
-            border: `1px solid ${alpha(palette.accent, 0.12)}`,
-            transition: 'transform 0.2s ease',
-          }}
-        >
-          <FaArrowRight size={14} />
-        </Box>
+        {!hideFooter && (
+          <Box
+            className="hr-kpi-arrow"
+            sx={{
+              width: 28,
+              height: 28,
+              borderRadius: '50%',
+              bgcolor: '#FFFFFF',
+              color: palette.accent,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 4px 12px rgba(15, 23, 42, 0.08)',
+              border: `1px solid ${alpha(palette.accent, 0.12)}`,
+              transition: 'transform 0.2s ease',
+            }}
+          >
+            <FaArrowRight size={14} />
+          </Box>
+        )}
       </Stack>
     </Card>
   );
